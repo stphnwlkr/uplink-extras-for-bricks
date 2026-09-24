@@ -1,0 +1,227 @@
+.upx-drawer__wrapper {
+  --duration: var(--drawer-duration, 0.5s);
+  --easing: var(--drawer-easing, cubic-bezier(0.32, 0.72, 0, 1));
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.upx-drawer__wrapper.upx-drawer__wrapper--visible {
+  pointer-events: auto;
+  visibility: visible;
+}
+
+.upx-drawer__wrapper[data-passive="true"] .upx-drawer__overlay {
+  display: none;
+}
+
+.upx-drawer__wrapper[data-passive="true"].upx-drawer__wrapper--visible {
+  pointer-events: none;
+  visibility: visible;
+}
+
+.upx-drawer__wrapper[data-passive="true"] .upx-drawer {
+  pointer-events: auto;
+}
+
+.upx-drawer__wrapper[data-builder="true"][data-editor-toggle="true"] {
+  pointer-events: none;
+  visibility: visible;
+}
+
+.upx-drawer__wrapper[data-builder="true"][data-editor-toggle="true"] .upx-drawer__overlay {
+  pointer-events: none;
+  opacity: 1;
+}
+
+.upx-drawer__wrapper[data-builder="true"][data-editor-toggle="true"] .upx-drawer {
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0);
+}
+
+.upx-drawer__overlay {
+  position: fixed;
+  inset: 0;
+  background-color: var(--drawer-overlay-color, rgba(0, 0, 0, 0.4));
+  opacity: 0;
+  transition: opacity var(--duration) var(--easing);
+}
+
+.upx-drawer__overlay[data-state="open"] {
+  opacity: 1;
+}
+
+.upx-drawer {
+  --default-radius: 16px;
+  --default-max-height: 92dvh;
+  --default-inset: 8px;
+  --default-max-width: 24rem;
+  --default-body-padding: 24px;
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  overflow: visible;
+  background: var(--drawer-bg, #fff);
+  outline: none;
+  touch-action: none;
+  transition: transform var(--duration) var(--easing);
+  will-change: transform;
+}
+
+.upx-drawer__wrapper[data-no-drag="true"] .upx-drawer {
+  touch-action: auto;
+}
+
+.upx-drawer__wrapper[data-no-drag="true"] .upx-drawer__handle-wrapper,
+.upx-drawer[data-direction="left"] .upx-drawer__handle-wrapper,
+.upx-drawer[data-direction="right"] .upx-drawer__handle-wrapper {
+  display: none;
+}
+
+.upx-drawer[data-direction="bottom"],
+.upx-drawer[data-direction="top"] {
+  --inset: var(--drawer-inset, var(--default-inset));
+  left: var(--inset);
+  right: var(--inset);
+  max-width: var(--drawer-max-width, none);
+  max-height: var(--drawer-max-height, var(--default-max-height));
+  margin-inline: auto;
+}
+
+.upx-drawer[data-direction="bottom"] {
+  bottom: 0;
+  border-radius: var(--drawer-radius, var(--default-radius)) var(--drawer-radius, var(--default-radius)) 0 0;
+  transform: translate3d(0, 100%, 0);
+}
+
+.upx-drawer[data-direction="top"] {
+  top: var(--wp-admin--admin-bar--height, 0px);
+  border-radius: 0 0 var(--drawer-radius, var(--default-radius)) var(--drawer-radius, var(--default-radius));
+  transform: translate3d(0, -100%, 0);
+}
+
+.upx-drawer[data-direction="left"],
+.upx-drawer[data-direction="right"] {
+  --inset: var(--drawer-inset, var(--default-inset));
+  top: calc(var(--inset) + var(--wp-admin--admin-bar--height, 0px));
+  bottom: var(--inset);
+  width: calc(100% - (var(--inset) * 2));
+  max-width: var(--drawer-max-width, var(--default-max-width));
+  max-height: var(--drawer-max-height, none);
+  border-radius: var(--drawer-radius, var(--default-radius));
+}
+
+.upx-drawer[data-direction="left"] {
+  left: var(--inset);
+  transform: translate3d(calc(-100% - var(--inset)), 0, 0);
+}
+
+.upx-drawer[data-direction="right"] {
+  right: var(--inset);
+  margin-left: auto;
+  transform: translate3d(calc(100% + var(--inset)), 0, 0);
+}
+
+.upx-drawer[data-state="open"] {
+  transform: translate3d(0, 0, 0);
+}
+
+.upx-drawer[data-direction="bottom"]::after,
+.upx-drawer[data-direction="top"]::after {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 200%;
+  background: inherit;
+  background-color: var(--drawer-bg, #fff);
+  content: "";
+  transform: translateZ(0);
+}
+
+.upx-drawer[data-direction="bottom"]::after {
+  top: 100%;
+}
+
+.upx-drawer[data-direction="top"]::after {
+  bottom: 100%;
+}
+
+.upx-drawer.upx-drawer--dragging,
+.upx-drawer.upx-drawer--dragging * {
+  cursor: grabbing !important;
+}
+
+.upx-drawer__handle-wrapper {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: center;
+  padding: var(--drawer-handle-padding, 20px 0 16px);
+}
+
+.upx-drawer__wrapper[data-no-drag="false"] .upx-drawer__handle-wrapper {
+  cursor: grab;
+}
+
+.upx-drawer__handle {
+  --handle-width: var(--drawer-handle-width, 48px);
+  --handle-height: var(--drawer-handle-height, 4px);
+  position: relative;
+  display: block;
+  width: var(--handle-width);
+  min-height: 0;
+  height: var(--handle-height);
+  margin-inline: auto;
+  border-radius: 999px;
+  background-color: var(--drawer-handle-color, #b4b4b8);
+  opacity: 0.7;
+  touch-action: none;
+  transition: width 0.3s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.15s;
+}
+
+.upx-drawer__handle:active {
+  opacity: 1;
+}
+
+.upx-drawer__body {
+  flex-grow: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--drawer-body-padding, var(--default-body-padding));
+}
+
+.upx-drawer[data-direction="top"] .upx-drawer__body {
+  order: -1;
+}
+
+.upx-drawer-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.upx-drawer-snap-point {
+  display: block;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .upx-drawer {
+    user-select: none;
+  }
+
+  .upx-drawer__handle-wrapper:hover .upx-drawer__handle {
+    width: calc(var(--handle-width) * 1.4);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .upx-drawer,
+  .upx-drawer__overlay,
+  .upx-drawer__handle {
+    transition: none !important;
+  }
+}
