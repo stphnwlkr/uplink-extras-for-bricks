@@ -38,6 +38,9 @@ class Trigger extends \Bricks\Element {
 				'toggle'        => esc_html__( 'Toggle', 'uplink-extras-for-bricks' ),
 				'snap-next'     => esc_html__( 'Next snap point', 'uplink-extras-for-bricks' ),
 				'snap-previous' => esc_html__( 'Previous snap point', 'uplink-extras-for-bricks' ),
+				'snap-first'    => esc_html__( 'First snap point', 'uplink-extras-for-bricks' ),
+				'snap-last'     => esc_html__( 'Last snap point', 'uplink-extras-for-bricks' ),
+				'snap-toggle'   => esc_html__( 'Step through snap points', 'uplink-extras-for-bricks' ),
 			],
 			'default'  => 'open',
 			'inline'   => true,
@@ -91,7 +94,7 @@ class Trigger extends \Bricks\Element {
 
 	public function render() {
 		$settings   = $this->settings;
-		$actions    = [ 'open', 'close', 'toggle', 'snap-next', 'snap-previous' ];
+		$actions    = [ 'open', 'close', 'toggle', 'snap-next', 'snap-previous', 'snap-first', 'snap-last', 'snap-toggle' ];
 		$action     = $settings['action'] ?? 'open';
 		$action     = in_array( $action, $actions, true ) ? $action : 'open';
 		$target_id  = ! empty( $settings['targetId'] ) ? sanitize_title( $settings['targetId'] ) : '';
@@ -107,6 +110,9 @@ class Trigger extends \Bricks\Element {
 				'toggle'        => esc_html__( 'Toggle drawer', 'uplink-extras-for-bricks' ),
 				'snap-next'     => esc_html__( 'Next drawer position', 'uplink-extras-for-bricks' ),
 				'snap-previous' => esc_html__( 'Previous drawer position', 'uplink-extras-for-bricks' ),
+				'snap-first'    => esc_html__( 'First drawer position', 'uplink-extras-for-bricks' ),
+				'snap-last'     => esc_html__( 'Last drawer position', 'uplink-extras-for-bricks' ),
+				'snap-toggle'   => esc_html__( 'Step through drawer positions', 'uplink-extras-for-bricks' ),
 			];
 			$aria_label = $action_labels[ $action ];
 		}
@@ -133,10 +139,8 @@ class Trigger extends \Bricks\Element {
 			}
 		}
 
-		if ( $action === 'snap-next' ) {
-			$this->set_attribute( '_root', 'data-snap-to', 'next' );
-		} elseif ( $action === 'snap-previous' ) {
-			$this->set_attribute( '_root', 'data-snap-to', 'previous' );
+		if ( str_starts_with( $action, 'snap-' ) ) {
+			$this->set_attribute( '_root', 'data-snap-to', substr( $action, 5 ) );
 		}
 
 		$output = "<{$this->tag} {$this->render_attributes( '_root' )}>";

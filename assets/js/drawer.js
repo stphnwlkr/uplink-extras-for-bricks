@@ -4,6 +4,7 @@
 class Drawer {
   static DEFAULT_DURATION = 0.5;
   static DEFAULT_EASING = "cubic-bezier(0.32,0.72,0,1)";
+  static SPRING_EASE = "cubic-bezier(0.175, 1.4, 0.4, 1)";
   static VELOCITY_THRESHOLD = 0.8;
   static MIN_CLOSE_DURATION = 0.2;
   static CLOSE_THRESHOLD = 0.25;
@@ -14,6 +15,7 @@ class Drawer {
 
   static _openStack = [];
   static _scrollLockCount = 0;
+  static _lockStrategy = "none";
   static _liveRegion = null;
   static _isolationStates = new Map();
   static _isolationObserver = null;
@@ -53,8 +55,13 @@ class Drawer {
   _activeSnapIndex = -1;
   _hasSnapPoints = false;
   _snapButtons = null;
+  _snapObserver = null;
+  _snapRefreshFrame = 0;
+  _snapAnimUntil = 0;
+  _snapRefreshPending = false;
   _scrollHandoff = false;
   _handoffStart = null;
+  _resizeRaf = null;
 
   constructor(portal, opts = {}) {
     this._initialized = false;
@@ -136,11 +143,24 @@ class Drawer {
         this.drawerEl.addEventListener("click", this._onAnchorClick);
       }
 
-      // Buttons that step between snap points. Scoped to this drawer so a nested
-      // drawer's buttons don't bind here. No-op on non-snap drawers (see handler).
-      this._snapButtons = Array.from(
+      // An internal button may omit the target ID. A button elsewhere on the
+      // page must name this drawer, including when it lives in another drawer.
+      const internalSnapButtons = Array.from(
         this.drawerEl.querySelectorAll("[data-snap-to]"),
-      ).filter((el) => el.closest(".upx-drawer") === this.drawerEl);
+      ).filter(
+        (el) =>
+          el.closest(".upx-drawer") === this.drawerEl &&
+          (!el.dataset.uplinkDrawerTarget ||
+            el.dataset.uplinkDrawerTarget === this.drawerId),
+      );
+      const targetedSnapButtons = this.drawerId
+        ? Array.from(
+            document.querySelectorAll("[data-snap-to][data-uplink-drawer-target]"),
+          ).filter((el) => el.dataset.uplinkDrawerTarget === this.drawerId)
+        : [];
+      this._snapButtons = [
+        ...new Set([...internalSnapButtons, ...targetedSnapButtons]),
+      ];
       for (const btn of this._snapButtons) {
         btn.addEventListener("click", this._onSnapButtonClick);
       }
@@ -331,6 +351,15 @@ class Drawer {
     e.preventDefault();
   }
 
+  static _axisTransform(isVertical, translate, scale) {
+    const position = isVertical
+      ? `0, ${translate}px, 0`
+      : `${translate}px, 0, 0`;
+    return scale == null
+      ? `translate3d(${position})`
+      : `scale(${scale}) translate3d(${position})`;
+  }
+
   static _restoreModalIsolation() {
     for (const [element, state] of Drawer._isolationStates) {
       if (state.hadInert) element.setAttribute("inert", "");
@@ -477,21 +506,30 @@ class Drawer {
     }
   }
 
-  _collectSnapPoints() {
+  _ownSnapEls() {
+    return Array.from(this.drawerEl.querySelectorAll("[data-snap-point]")).filter(
+      (el) => el.closest(".upx-drawer") === this.drawerEl,
+    );
+  }
+
+  _collectSnapPoints(drawerRect) {
     this._snapPoints = [];
     this._hasSnapPoints = false;
     if (!this._isVertical) return;
 
-    const els = this.drawerEl.querySelectorAll("[data-snap-point]");
+    const els = this._ownSnapEls();
     if (els.length === 0) return;
 
-    const drawerRect = this.drawerEl.getBoundingClientRect();
     const dim = this.drawerHeight;
     const heights = new Set();
 
     for (const el of els) {
       const r = el.getBoundingClientRect();
-      const offsetTop = r.top - drawerRect.top;
+      const scroll =
+        this._bodyEl && el !== this._bodyEl && this._bodyEl.contains(el)
+          ? this._bodyEl.scrollTop
+          : 0;
+      const offsetTop = r.top - drawerRect.top + scroll;
       const visible =
         el.dataset.snapPoint === "top" ? offsetTop : offsetTop + r.height;
       const clamped = Math.max(0, Math.min(dim, visible));
@@ -641,6 +679,9 @@ class Drawer {
     let next = this._activeSnapIndex;
     if (dir === "next") next = Math.min(last, next + 1);
     else if (dir === "previous") next = Math.max(0, next - 1);
+    else if (dir === "first") next = 0;
+    else if (dir === "last") next = last;
+    else if (dir === "toggle") next = next >= last ? 0 : next + 1;
     else return;
     if (next !== this._activeSnapIndex) this._animateToSnap(next);
   };
@@ -653,15 +694,24 @@ class Drawer {
     const atBottom = this._activeSnapIndex <= 0;
     for (const btn of this._snapButtons) {
       const dir = btn.dataset.snapTo;
+      if (dir === "toggle") {
+        btn.setAttribute("aria-disabled", "false");
+        btn.setAttribute("aria-expanded", String(atTop));
+        continue;
+      }
       const disabled =
-        (dir === "next" && atTop) || (dir === "previous" && atBottom);
+        ((dir === "next" || dir === "last") && atTop) ||
+        ((dir === "previous" || dir === "first") && atBottom);
       btn.setAttribute("aria-disabled", String(disabled));
     }
   }
 
   _teardownSnapButtons() {
     if (!this._snapButtons) return;
-    for (const btn of this._snapButtons) btn.removeAttribute("aria-disabled");
+    for (const btn of this._snapButtons) {
+      btn.removeAttribute("aria-disabled");
+      if (btn.dataset.snapTo === "toggle") btn.removeAttribute("aria-expanded");
+    }
   }
 
   // Snap-point drawers: body scrolls only at the topmost snap. At lower snaps, native
@@ -721,11 +771,12 @@ class Drawer {
     this.drawerHeight = r.height || 0;
     this.drawerWidth = r.width || 0;
 
-    this._collectSnapPoints();
+    this._collectSnapPoints(r);
     if (this._hasSnapPoints) {
       this._positionAtSnap(0);
       this._setupSnapSlider();
     }
+    this._observeSnapContent();
 
     this._focusableCache = this._getFocusable();
 
@@ -806,6 +857,7 @@ class Drawer {
     this._lastOpacity = -1;
     this._activeSnapIndex = -1;
     this._hasSnapPoints = false;
+    this._unobserveSnapContent();
     this._teardownSnapSlider();
     this._teardownSnapButtons();
     if (this._bodyEl) {
@@ -817,7 +869,9 @@ class Drawer {
       const wasTopModal =
         Drawer._openStack[Drawer._openStack.length - 1] === this;
       if (this._nestedParent) {
-        this._onNestedOpenChange(this._nestedParent, false, duration);
+        const parent = this._nestedParent;
+        this._onNestedOpenChange(parent, false, duration);
+        setTimeout(() => parent._flushSnapRefresh(), duration * 1000 + 20);
         this._nestedParent = null;
       }
       const stackIdx = Drawer._openStack.indexOf(this);
@@ -877,6 +931,7 @@ class Drawer {
       this._editorToggleObserver = null;
     }
     if (this.isOpen) this.close();
+    this._unobserveSnapContent();
     this._unbindClickList(this._opener);
     this._unbindClickList(this._closer);
     this._unbindClickList(this._nativeTriggers);
@@ -917,19 +972,157 @@ class Drawer {
   };
 
   _onResize = () => {
-    const r = this.drawerEl.getBoundingClientRect();
-    this.drawerHeight = r.height || 0;
-    this.drawerWidth = r.width || 0;
-
-    if (this._hasSnapPoints && !this.isDragging) {
-      const prevIdx = this._activeSnapIndex;
-      this._collectSnapPoints();
-      if (!this._hasSnapPoints) return;
-      const idx = Math.min(Math.max(prevIdx, 0), this._snapPoints.length - 1);
-      this.drawerEl.style.transition = "none";
-      this._positionAtSnap(idx);
-    }
+    if (this._resizeRaf) return;
+    this._resizeRaf = requestAnimationFrame(() => {
+      this._resizeRaf = null;
+      if (this._isCoveredByNestedChild()) {
+        this._snapRefreshPending = true;
+        return;
+      }
+      const r = this.drawerEl.getBoundingClientRect();
+      this.drawerHeight = r.height || 0;
+      this.drawerWidth = r.width || 0;
+      if (this._hasSnapPoints && !this.isDragging) {
+        const previousIndex = this._activeSnapIndex;
+        this._collectSnapPoints(r);
+        if (!this._hasSnapPoints) return;
+        const index = Math.min(
+          Math.max(previousIndex, 0),
+          this._snapPoints.length - 1,
+        );
+        this.drawerEl.style.transition = "none";
+        this._positionAtSnap(index);
+      }
+    });
   };
+
+  _observeSnapContent() {
+    if (!this._isVertical || typeof ResizeObserver === "undefined") return;
+    const snapEls = this._ownSnapEls();
+    if (snapEls.length === 0) return;
+    if (!this._snapObserver) {
+      this._snapObserver = new ResizeObserver(() => this._queueSnapRefresh());
+      this._snapObserver.observe(this.drawerEl);
+    }
+    if (this._bodyEl) {
+      for (const child of this._bodyEl.children) this._snapObserver.observe(child);
+    }
+    for (const el of snapEls) this._snapObserver.observe(el);
+  }
+
+  _unobserveSnapContent() {
+    this._snapObserver?.disconnect();
+    this._snapObserver = null;
+    if (this._snapRefreshFrame) {
+      cancelAnimationFrame(this._snapRefreshFrame);
+      this._snapRefreshFrame = 0;
+    }
+    if (this._resizeRaf) {
+      cancelAnimationFrame(this._resizeRaf);
+      this._resizeRaf = null;
+    }
+    this._snapRefreshPending = false;
+  }
+
+  _isCoveredByNestedChild() {
+    return Drawer._openStack.some((drawer) => drawer._nestedParent === this);
+  }
+
+  _queueSnapRefresh() {
+    if (this._snapRefreshFrame) return;
+    this._snapRefreshFrame = requestAnimationFrame(() => {
+      this._snapRefreshFrame = 0;
+      if (!this.isOpen || this._closeTimeout) return;
+      if (this.isDragging || this._isCoveredByNestedChild()) {
+        this._snapRefreshPending = true;
+        return;
+      }
+      this.refreshSnapPoints();
+    });
+  }
+
+  _flushSnapRefresh() {
+    if (!this._snapRefreshPending) return;
+    this._snapRefreshPending = false;
+    this._queueSnapRefresh();
+  }
+
+  // Recalculate snap positions after content changes without moving to a different stop.
+  refreshSnapPoints() {
+    if (!this._initialized || !this.isOpen || !this.drawerEl) return;
+    if (!this._isVertical || this._isInBuilder) return;
+    if (this.isDragging || this._isCoveredByNestedChild()) {
+      this._snapRefreshPending = true;
+      return;
+    }
+    this._snapRefreshPending = false;
+    this._observeSnapContent();
+
+    const hadSnaps = this._hasSnapPoints;
+    const previousSnaps = this._snapPoints.slice();
+    const previousIndex = this._activeSnapIndex;
+    const previousHeight = this.drawerHeight;
+    const wasAtTop = hadSnaps && previousIndex >= previousSnaps.length - 1;
+    const previousVisible = hadSnaps
+      ? previousSnaps[previousIndex]
+      : previousHeight;
+
+    const rect = this.drawerEl.getBoundingClientRect();
+    this.drawerHeight = rect.height || 0;
+    this._collectSnapPoints(rect);
+
+    if (!this._hasSnapPoints) {
+      if (!hadSnaps) return;
+      const height = this.drawerHeight;
+      this._snapPoints = [
+        ...new Set(previousSnaps.map((value) => Math.round(Math.min(value, height))).concat(height)),
+      ].sort((a, b) => a - b);
+      this._hasSnapPoints = true;
+    }
+
+    const snaps = this._snapPoints;
+    const last = snaps.length - 1;
+    let index = last;
+    if (hadSnaps && !wasAtTop) {
+      let best = Infinity;
+      for (let i = 0; i < snaps.length; i++) {
+        const distance = Math.abs(snaps[i] - previousVisible);
+        if (distance < best) {
+          best = distance;
+          index = i;
+        }
+      }
+    }
+
+    const unchanged =
+      hadSnaps &&
+      index === previousIndex &&
+      Math.round(previousHeight) === Math.round(this.drawerHeight) &&
+      previousSnaps.length === snaps.length &&
+      previousSnaps.every((value, i) => Math.round(value) === Math.round(snaps[i]));
+    if (unchanged) return;
+
+    const now = performance.now();
+    const animating =
+      now < this._snapAnimUntil || now - this.openTime < this._duration * 1000;
+    const style = this.drawerEl.style;
+    const previousTransition = style.transition;
+    if (!animating) style.transition = "none";
+    this._positionAtSnap(index);
+    if (!hadSnaps) this._setupSnapSlider();
+    if (this._handleEl?.getAttribute("role") === "slider") {
+      this._handleEl.setAttribute("aria-valuemax", String(last));
+      this._handleEl.setAttribute("aria-valuenow", String(index));
+      this._handleEl.setAttribute(
+        "aria-valuetext",
+        `Position ${index + 1} of ${snaps.length}`,
+      );
+    }
+    if (!animating) {
+      void this.drawerEl.offsetHeight;
+      style.transition = previousTransition === "none" ? "" : previousTransition;
+    }
+  }
 
   _bindEvents() {
     // pointermove is bound only during an active gesture (see _onPointerDown/_onPointerUp/_cancelDrag)
@@ -1059,7 +1252,9 @@ class Drawer {
     // Capture on the pointerdown target so click dispatch stays intact — capture on
     // a different element makes the browser fire click on the common ancestor, so
     // buttons/anchors inside the drawer never see it
-    e.target.setPointerCapture(e.pointerId);
+    try {
+      e.target.setPointerCapture(e.pointerId);
+    } catch {}
     this.pointerStart = this._isVertical ? e.pageY : e.pageX;
   };
 
@@ -1168,6 +1363,7 @@ class Drawer {
     this._nestedDragCache = null;
     this.drawerEl.removeEventListener("pointermove", this._onPointerMove);
     this._handleRelease(e);
+    this._flushSnapRefresh();
   };
 
   // --- Swipe direction ---
@@ -1295,8 +1491,9 @@ class Drawer {
           ? window.innerHeight
           : window.innerWidth;
         const initialScale = (dim - Drawer.NESTED_DISPLACEMENT) / dim;
+        const restTranslate = nestedParent._restingTranslate();
         const baseTranslate =
-          -Drawer.NESTED_DISPLACEMENT * nestedParent._dirMult;
+          restTranslate - Drawer.NESTED_DISPLACEMENT * nestedParent._dirMult;
         nestedParent.drawerEl.style.transition = "none";
         this._nestedDragCache = {
           style: nestedParent.drawerEl.style,
@@ -1304,6 +1501,7 @@ class Drawer {
           initialScale,
           scaleSpan: 1 - initialScale,
           baseTranslate,
+          restTranslate,
           lastPct: -1,
         };
       }
@@ -1314,9 +1512,7 @@ class Drawer {
     const prefix = this._transformPrefix;
     const suffix = this._transformSuffix;
 
-    const restingTranslate = this._hasSnapPoints
-      ? (drawerDim - this._snapPoints[this._activeSnapIndex]) * dirMult
-      : 0;
+    const restingTranslate = this._restingTranslate();
     const proposedTranslate = restingTranslate + -draggedDistance * dirMult;
 
     if (proposedTranslate * dirMult < 0) {
@@ -1355,7 +1551,8 @@ class Drawer {
     const c = this._nestedDragCache;
     if (c && Math.abs(closeFraction - c.lastPct) >= 0.005) {
       const newScale = c.initialScale + closeFraction * c.scaleSpan;
-      const newTranslate = c.baseTranslate + closeFraction * -c.baseTranslate;
+      const newTranslate =
+        c.baseTranslate + closeFraction * (c.restTranslate - c.baseTranslate);
       c.style.transform = c.isVertical
         ? `scale(${newScale}) translate3d(0, ${newTranslate}px, 0)`
         : `scale(${newScale}) translate3d(${newTranslate}px, 0, 0)`;
@@ -1503,6 +1700,7 @@ class Drawer {
     this._nestedDragCache = null;
     this.drawerEl.classList.remove("upx-drawer--dragging");
     this.drawerEl.removeEventListener("pointermove", this._onPointerMove);
+    this._flushSnapRefresh();
   }
 
   _resetDrawer() {
@@ -1524,6 +1722,14 @@ class Drawer {
     if (this._nestedParent) this._onNestedOpenChange(this._nestedParent, true);
 
     setTimeout(() => this._clearInlineStyles(), 350);
+  }
+
+  _restingTranslate() {
+    if (!this._hasSnapPoints || this._activeSnapIndex < 0) return 0;
+    return (
+      (this.drawerHeight - this._snapPoints[this._activeSnapIndex]) *
+      this._dirMult
+    );
   }
 
   // Place the drawer at a snap index: transform, overlay opacity, body scroll lock, button
@@ -1549,6 +1755,7 @@ class Drawer {
     if (!this.drawerEl) return;
     const ds = this.drawerEl.style;
     ds.transition = "transform 0.35s cubic-bezier(0.175, 1.4, 0.4, 1)";
+    this._snapAnimUntil = performance.now() + 350;
     if (!this.isPassive) {
       this.overlayEl.style.transition = `opacity 0.35s ${this._easing}`;
     }
@@ -1584,17 +1791,16 @@ class Drawer {
 
     const dim = parent._isVertical ? window.innerHeight : window.innerWidth;
     const scale = isNowOpen ? (dim - Drawer.NESTED_DISPLACEMENT) / dim : 1;
+    const resting = parent._restingTranslate();
     const translate = isNowOpen
-      ? -Drawer.NESTED_DISPLACEMENT * parent._dirMult
-      : 0;
+      ? resting - Drawer.NESTED_DISPLACEMENT * parent._dirMult
+      : resting;
 
     if (parent._nestedTimer) clearTimeout(parent._nestedTimer);
 
     const ps = parent.drawerEl.style;
     ps.transition = `transform ${transStr}`;
-    ps.transform = parent._isVertical
-      ? `scale(${scale}) translate3d(0, ${translate}px, 0)`
-      : `scale(${scale}) translate3d(${translate}px, 0, 0)`;
+    ps.transform = Drawer._axisTransform(parent._isVertical, translate, scale);
 
     // After close, lock the computed translate so a reopen doesn't snap from the wrong spot
     if (!isNowOpen) {
@@ -1602,9 +1808,7 @@ class Drawer {
         const tv = Drawer._getTranslate(parent.drawerEl, parent.direction);
         const ps2 = parent.drawerEl.style;
         ps2.transition = "none";
-        ps2.transform = parent._isVertical
-          ? `translate3d(0, ${tv}px, 0)`
-          : `translate3d(${tv}px, 0, 0)`;
+        ps2.transform = Drawer._axisTransform(parent._isVertical, tv);
       }, duration * 1000);
     }
   }
@@ -1749,19 +1953,23 @@ class Drawer {
       window.scrollTo(window.scrollX, window.scrollY);
       const docEl = document.documentElement;
 
-      // Measure gutter before mutating: scrollbar-gutter: stable may reserve
-      // space even with no scrollbar, so clientWidth < innerWidth on a non-scrollable page
-      const isPageScrollable = docEl.scrollHeight > docEl.clientHeight;
-      const scrollbarWidth = isPageScrollable
-        ? window.innerWidth - docEl.clientWidth
-        : 0;
+      const scrollbarWidth =
+        docEl.scrollHeight > docEl.clientHeight
+          ? window.innerWidth - docEl.clientWidth
+          : 0;
 
-      // Neutralize scrollbar-gutter so the gutter and our padding don't both occupy space (white strip)
-      docEl.style.scrollbarGutter = "auto";
-      document.body.style.scrollbarGutter = "auto";
-
-      if (scrollbarWidth > 0)
+      if (
+        scrollbarWidth === 0 ||
+        /stable/.test(getComputedStyle(docEl).scrollbarGutter)
+      ) {
+        Drawer._lockStrategy = "none";
+      } else if (CSS.supports("scrollbar-gutter", "stable")) {
+        docEl.style.scrollbarGutter = "stable";
+        Drawer._lockStrategy = "gutter";
+      } else {
         document.body.style.paddingRight = `${scrollbarWidth}px`;
+        Drawer._lockStrategy = "padding";
+      }
 
       // Block mobile Chrome's URL-bar reveal gesture at the root scroller
       document.body.style.setProperty("overflow", "hidden", "important");
@@ -1774,11 +1982,13 @@ class Drawer {
   _unlockScroll() {
     Drawer._scrollLockCount = Math.max(0, Drawer._scrollLockCount - 1);
     if (Drawer._scrollLockCount === 0) {
-      const docEl = document.documentElement;
-      docEl.style.scrollbarGutter = "";
       document.body.style.removeProperty("overflow");
-      document.body.style.scrollbarGutter = "";
-      document.body.style.paddingRight = "";
+      if (Drawer._lockStrategy === "gutter") {
+        document.documentElement.style.scrollbarGutter = "";
+      } else if (Drawer._lockStrategy === "padding") {
+        document.body.style.paddingRight = "";
+      }
+      Drawer._lockStrategy = "none";
 
       Drawer._uninstallPreventScroll();
     }

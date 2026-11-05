@@ -4,7 +4,7 @@ Tags: bricks, drawer, offcanvas, modal, nestable
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 
 Native nestable drawer elements for Bricks Builder.
 
@@ -22,6 +22,12 @@ The drawer interaction design and engine are based on Nick Arce's Drawers for Et
 4. Find the elements under Uplink Extras in the Bricks element panel.
 
 == Changelog ==
+
+= 1.1.0 =
+
+* Updated drawer behavior for Nick Arce's Etch Drawer 1.2: snap points now follow content resizing and can be refreshed through the JavaScript API.
+* Added first, last, and step-through snap actions to Drawer Trigger.
+* Fixed nested drawer positioning at partial snaps and improved scroll locking and gesture handling.
 
 = 1.0.0 =
 

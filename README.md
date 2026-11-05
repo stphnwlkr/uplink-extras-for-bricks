@@ -2,7 +2,7 @@
 
 Native Bricks Builder enhancements developed by Uplink.
 
-Version 1.0.0 requires WordPress 6.5 or newer, PHP 8.3 or newer, and Bricks 2.3.12 or newer. The RC was tested through WordPress 7.1 with Bricks 2.3.12.
+Version 1.1.0 requires WordPress 6.5 or newer, PHP 8.3 or newer, and Bricks 2.3.12 or newer. The original RC was tested through WordPress 7.1 with Bricks 2.3.12.
 
 Nick Arce has permitted private use of this adaptation, but has not permitted redistribution. Keep the source repository and release ZIP private. Do not publish this plugin to WordPress.org or distribute it publicly.
 
@@ -21,6 +21,7 @@ drawer.open();
 drawer.close();
 drawer.close(0.2);
 drawer.destroy();
+drawer.refreshSnapPoints(); // Recalculate stops after dynamic content changes.
 ```
 
 The compatibility surface includes:
@@ -33,3 +34,5 @@ The compatibility surface includes:
 - Static initialization: `Drawer.init()` initializes drawers added to the page after load.
 
 Passing either the Bricks wrapper or the visible panel/Drawer ID to `new Drawer()` returns the existing initialized instance when one is already present.
+
+Drawer Trigger supports next, previous, first, last, and step-through snap actions. Step-through returns to the first snap after the last; it does not close the drawer.
