@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Uplink Extras for Bricks
  * Description: Native Bricks Builder enhancements. Drawer elements are based on Nick Arce's Drawers for Etch.
- * Version: 1.1.0
+ * Version: 1.1.1
  * Requires at least: 6.5
  * Requires PHP: 8.3
  * Tested up to: 7.1
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const VERSION = '1.1.0';
+const VERSION = '1.1.1';
 const FILE    = __FILE__;
 const DIR     = __DIR__;
 const MIN_BRICKS_VERSION = '2.3.12';
@@ -43,6 +43,8 @@ function register_elements( $load = false ) {
 	}
 
 	$elements = [
+		'uplink-popover'           => [ 'elements/class-popover.php', 'UplinkExtrasBricks\\Elements\\Popover' ],
+		'uplink-popover-region'    => [ 'elements/class-popover-region.php', 'UplinkExtrasBricks\\Elements\\Popover_Region' ],
 		'uplink-drawer'            => [ 'elements/class-drawer.php', 'UplinkExtrasBricks\\Elements\\Drawer' ],
 		'uplink-drawer-trigger'    => [ 'elements/class-drawer-trigger.php', 'UplinkExtrasBricks\\Elements\\Trigger' ],
 		'uplink-drawer-snap-point' => [ 'elements/class-drawer-snap-point.php', 'UplinkExtrasBricks\\Elements\\Snap_Point' ],

@@ -4,7 +4,7 @@ Tags: bricks, drawer, offcanvas, modal, nestable
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 
 Native nestable drawer elements for Bricks Builder.
 
@@ -22,6 +22,10 @@ The drawer interaction design and engine are based on Nick Arce's Drawers for Et
 4. Find the elements under Uplink Extras in the Bricks element panel.
 
 == Changelog ==
+
+= 1.1.1 =
+
+* Add a native nestable Popover with editable header, content, and footer regions.
 
 = 1.1.0 =
 
