@@ -21,6 +21,10 @@ class Trigger extends \Bricks\Element {
 		return [ 'drawer', 'button', 'open', 'close', 'toggle', 'snap' ];
 	}
 
+	public function enqueue_scripts() {
+		\UplinkExtrasBricks\enqueue_drawer_style();
+	}
+
 	public function set_controls() {
 		$this->controls['text'] = [
 			'label'       => esc_html__( 'Text', 'uplink-extras-for-bricks' ),

@@ -4,7 +4,7 @@ Tags: bricks, drawer, popover, table of contents, nestable
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.1.2
+Stable tag: 1.1.3
 
 Drawer, popover, and table of contents elements for Bricks Builder.
 
@@ -23,7 +23,12 @@ The drawer interaction design and engine are based on Nick Arce's Drawers for Et
 
 == Changelog ==
 
-The 1.0.0 private release was based on 0.9.0-rc.3. Work in rc.4 through rc.6 was developed on a separate release line; later entries below say which features returned. The Gutenberg blocks added in rc.5 are not part of 1.1.2.
+The 1.0.0 private release was based on 0.9.0-rc.3. Work in rc.4 through rc.6 was developed on a separate release line; later entries below say which features returned. The Gutenberg blocks added in rc.5 are not part of 1.1.3.
+
+= 1.1.3 =
+
+* Load Drawer CSS and JavaScript only when a Drawer element renders. Drawer Trigger and Drawer Snap Point load the shared CSS when used independently.
+* Keep Popover CSS and Table of Contents CSS and JavaScript scoped to their own rendered elements.
 
 = 1.1.2 =
 
