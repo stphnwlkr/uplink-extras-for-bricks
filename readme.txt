@@ -2,7 +2,7 @@
 Contributors: uplink
 Tags: bricks, drawer, popover, table of contents, nestable
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.3
 Stable tag: 1.1.2
 
