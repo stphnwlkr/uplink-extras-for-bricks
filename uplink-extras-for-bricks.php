@@ -5,7 +5,6 @@
  * Version: 1.1.2
  * Requires at least: 6.5
  * Requires PHP: 8.3
- * Tested up to: 7.1
  * Author: Uplink
  * Text Domain: uplink-extras-for-bricks
  */

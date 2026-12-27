@@ -103,6 +103,7 @@ class Popover extends \Bricks\Element {
 				'label'          => $label,
 				'type'           => 'text',
 				'hasDynamicData' => false,
+				// translators: %s is the built-in CSS class for this Popover area.
 				'description'    => sprintf( esc_html__( 'Optional class for custom CSS. In Style > CSS, target this area with %%root%% .%s.', 'uplink-extras-for-bricks' ), $base_class ),
 			];
 		}

@@ -420,7 +420,7 @@ class Table_Of_Contents extends \Bricks\Element {
             'data-state' => 'closed',
         ];
         foreach ( $attributes as $name => $value ) { $this->set_attribute( '_root', $name, $value ); }
-        echo '<nav ' . $this->render_attributes( '_root' ) . '>';
+        echo '<nav ' . $this->render_attributes( '_root' ) . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Bricks escapes rendered element attributes.
         echo '<button type="button" aria-expanded="false" class="upx-toc__rail"><span aria-hidden="true" class="upx-toc__marker"></span></button><button type="button" aria-expanded="false" class="upx-toc__pill"><svg viewBox="0 0 20 20" aria-hidden="true" class="upx-toc__ring"><circle cx="10" cy="10" r="8" class="upx-toc__ring-track"></circle><circle cx="10" cy="10" r="8" pathLength="1" class="upx-toc__ring-fill"></circle></svg><span class="upx-toc__pill-label">';
         echo esc_html__( 'Contents', 'uplink-extras-for-bricks' );
         echo '</span><svg viewBox="0 0 16 16" aria-hidden="true" class="upx-toc__pill-icon"><path d="M4 10l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><div class="upx-toc__panel"><div class="upx-toc__sheet"><div class="upx-toc__header"><p class="upx-toc__title"></p><button type="button" aria-label="';
