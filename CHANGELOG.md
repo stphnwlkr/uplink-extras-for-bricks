@@ -6,7 +6,7 @@ The 1.0.0 private release branched from 0.9.0-rc.3. The rc.4 through rc.6 builds
 
 - Restored the Bricks Table of Contents element and its CSS and JavaScript from 0.9.0-rc.6.
 - Kept its responsive rail and mobile pill, heading filtering, nested numbering, scroll tracking, offsets, URL hash option, and Bricks style controls.
-- Added Popover styling controls for the trigger, panel, regions, and close button. Its `upx-popover` base CSS now has usable fallbacks when Automatic.css tokens are absent.
+- Added Popover styling controls in the main Content panel for the trigger, panel, regions, and close button, with per-area CSS classes and selector guidance. Its `upx-popover` base CSS now has usable fallbacks when Automatic.css tokens are absent.
 
 ## 1.1.1
 

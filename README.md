@@ -16,7 +16,7 @@ Drawer Nestable, Drawer Trigger, and Drawer Snap Point are a Bricks-native adapt
 
 Popover and Popover Region create a nestable popover with editable header, content, and footer regions. Table of Contents builds a heading outline from a content selector, with a rail on desktop and an optional pill and sheet on mobile. The TOC element and its assets were restored from the 0.9.0-rc.6 build.
 
-The Popover has a base `upx-popover` class with usable styles even without Automatic.css, plus Bricks Style tab controls for its trigger, panel, regions, and close button.
+The Popover has a base `upx-popover` class with usable styles even without Automatic.css. Its main Content panel has styling groups and optional CSS class fields for the trigger, panel, and close button. For custom CSS in the element's Style > CSS field, use `%root% .upx-popover__trigger`, `%root% .upx-popover__panel`, and `%root% .upx-popover__close`. Header, Content, and Footer are separate Popover Region elements, so you can style them directly in Bricks or assign each its own class.
 
 ## JavaScript API
 
