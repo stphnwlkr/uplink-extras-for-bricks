@@ -23,6 +23,11 @@ class Drawer extends \Bricks\Element {
 		return [ 'drawer', 'sheet', 'panel', 'offcanvas', 'modal', 'nestable' ];
 	}
 
+	public function enqueue_scripts() {
+		\UplinkExtrasBricks\enqueue_drawer_style();
+		\UplinkExtrasBricks\enqueue_drawer_script();
+	}
+
 	public function set_control_groups() {
 		$this->control_groups['identity'] = [
 			'title' => esc_html__( 'Identity and triggers', 'uplink-extras-for-bricks' ),

@@ -22,6 +22,10 @@ class Snap_Point extends \Bricks\Element {
 		return [ 'drawer', 'snap', 'stop', 'sheet', 'nestable' ];
 	}
 
+	public function enqueue_scripts() {
+		\UplinkExtrasBricks\enqueue_drawer_style();
+	}
+
 	public function set_controls() {
 		$this->controls['edge'] = [
 			'label'       => esc_html__( 'Measured edge', 'uplink-extras-for-bricks' ),

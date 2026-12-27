@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Uplink Extras for Bricks
  * Description: Native Bricks Builder enhancements. Drawer elements are based on Nick Arce's Drawers for Etch.
- * Version: 1.1.2
+ * Version: 1.1.3
  * Requires at least: 6.5
  * Requires PHP: 8.3
  * Author: Uplink
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const VERSION = '1.1.2';
+const VERSION = '1.1.3';
 const FILE    = __FILE__;
 const DIR     = __DIR__;
 const MIN_BRICKS_VERSION = '2.3.12';
@@ -34,6 +34,27 @@ add_filter(
 
 function asset_url( $relative_path ) {
 	return plugin_dir_url( FILE ) . ltrim( $relative_path, '/' );
+}
+
+function enqueue_drawer_style() {
+	$path = DIR . '/assets/css/drawer.css';
+	wp_enqueue_style(
+		'uplink-extras-for-bricks',
+		asset_url( 'assets/css/drawer.css' ),
+		[],
+		file_exists( $path ) ? (string) filemtime( $path ) : VERSION
+	);
+}
+
+function enqueue_drawer_script() {
+	$path = DIR . '/assets/js/drawer.js';
+	wp_enqueue_script(
+		'uplink-extras-for-bricks',
+		asset_url( 'assets/js/drawer.js' ),
+		[],
+		file_exists( $path ) ? (string) filemtime( $path ) : VERSION,
+		true
+	);
 }
 
 function enqueue_toc_assets() {
@@ -95,33 +116,6 @@ add_action(
 	'bricks/load_elements/after',
 	static function () {
 		register_elements( true );
-	}
-);
-
-add_action(
-	'wp_enqueue_scripts',
-	static function () {
-		if ( ! is_bricks_compatible() ) {
-			return;
-		}
-
-		$style_path = DIR . '/assets/css/drawer.css';
-		$script_path = DIR . '/assets/js/drawer.js';
-
-		wp_enqueue_style(
-			'uplink-extras-for-bricks',
-			asset_url( 'assets/css/drawer.css' ),
-			[],
-			file_exists( $style_path ) ? (string) filemtime( $style_path ) : VERSION
-		);
-
-		wp_enqueue_script(
-			'uplink-extras-for-bricks',
-			asset_url( 'assets/js/drawer.js' ),
-			[],
-			file_exists( $script_path ) ? (string) filemtime( $script_path ) : VERSION,
-			true
-		);
 	}
 );
 

@@ -2,6 +2,11 @@
 
 The 1.0.0 private release branched from 0.9.0-rc.3. The rc.4 through rc.6 builds were a separate development line. Popover returned in 1.1.1 and the Bricks Table of Contents returned in 1.1.2. The Gutenberg blocks introduced in rc.5 have not been merged into the 1.x line.
 
+## 1.1.3
+
+- Enqueue Drawer CSS and JavaScript only when a Drawer element is rendered, instead of loading them on every Bricks page.
+- Enqueue the shared Drawer CSS when a standalone Drawer Trigger or Drawer Snap Point is rendered. Popover and Table of Contents assets remain scoped to their elements.
+
 ## 1.1.2
 
 - Restored the Bricks Table of Contents element and its CSS and JavaScript from 0.9.0-rc.6.
