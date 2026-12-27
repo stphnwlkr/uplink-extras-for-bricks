@@ -1,16 +1,16 @@
 === Uplink Extras for Bricks ===
 Contributors: uplink
-Tags: bricks, drawer, offcanvas, modal, nestable
+Tags: bricks, drawer, popover, table of contents, nestable
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 1.1.1
+Stable tag: 1.1.2
 
-Native nestable drawer elements for Bricks Builder.
+Drawer, popover, and table of contents elements for Bricks Builder.
 
 == Description ==
 
-Uplink Extras for Bricks adds Drawer Nestable, Drawer Trigger, and Drawer Snap Point elements to Bricks Builder.
+Uplink Extras for Bricks adds Drawer Nestable, Drawer Trigger, Drawer Snap Point, Popover, Popover Region, and Table of Contents elements to Bricks Builder.
 
 The drawer interaction design and engine are based on Nick Arce's Drawers for Etch. Nick Arce has permitted private use of this Bricks adaptation. Redistribution is not permitted; this package is not offered for public distribution.
 
@@ -22,6 +22,13 @@ The drawer interaction design and engine are based on Nick Arce's Drawers for Et
 4. Find the elements under Uplink Extras in the Bricks element panel.
 
 == Changelog ==
+
+The 1.0.0 private release was based on 0.9.0-rc.3. Work in rc.4 through rc.6 was developed on a separate release line; later entries below say which features returned. The Gutenberg blocks added in rc.5 are not part of 1.1.2.
+
+= 1.1.2 =
+
+* Restore the Bricks Table of Contents element and its CSS and JavaScript from 0.9.0-rc.6, including responsive rail and pill modes, heading filtering, scroll tracking, and styling controls.
+* Add Popover styling controls in the main Content panel, per-area CSS classes and selector guidance, and base CSS fallbacks for sites without Automatic.css tokens.
 
 = 1.1.1 =
 
@@ -37,6 +44,20 @@ The drawer interaction design and engine are based on Nick Arce's Drawers for Et
 
 * First private-use release based on the tested 0.9.0-rc.3 build.
 
+= 0.9.0-rc.6 =
+
+* Added the nestable Popover San Marino element with editable header, content, and footer regions.
+
+= 0.9.0-rc.5 =
+
+* Added native Gutenberg blocks for Table of Contents, Drawer, Drawer Trigger, and Drawer Snap Point, independent of Bricks.
+* Preserved the Bricks elements and Drawer Trigger styling fix.
+
+= 0.9.0-rc.4 =
+
+* Added the Bricks Table of Contents element with responsive rail and pill layouts, heading filtering, nested numbering, scroll tracking, offsets, URL hash updates, and style controls.
+* Namespaced TOC classes under `upx-toc`, kept the `--toc-*` styling variables, and added lifecycle handling for builder and AJAX replacement.
+
 = 0.9.0-rc.3 =
 
 * Fixed Bricks Style-panel controls so they apply to the Drawer Trigger element itself.
@@ -44,8 +65,15 @@ The drawer interaction design and engine are based on Nick Arce's Drawers for Et
 = 0.9.0-rc.2 =
 
 * Namespaced all rendered drawer classes and generated accessibility IDs under `upx-drawer`.
+
+= 0.9.0-rc.1 =
+
 * Raised the minimum PHP version to 8.3 and marked compatibility through WordPress 7.1.
 * Added modal background isolation and stronger focus handling.
 * Added accessible fallbacks for empty trigger labels and missing target IDs.
 * Moved Panel, Overlay, and Drag handle controls into the main Content controls.
 * Added duplicate drawer ID diagnostics and improved snap-point announcements.
+
+= 0.1.0-dev =
+
+* Initial private development build of the Bricks drawer elements.

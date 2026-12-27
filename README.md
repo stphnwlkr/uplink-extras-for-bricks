@@ -2,13 +2,21 @@
 
 Native Bricks Builder enhancements developed by Uplink.
 
-Version 1.1.0 requires WordPress 6.5 or newer, PHP 8.3 or newer, and Bricks 2.3.12 or newer. The original RC was tested through WordPress 7.1 with Bricks 2.3.12.
+See [the changelog](CHANGELOG.md) for the release history and the separate RC line.
+
+Version 1.1.2 requires WordPress 6.5 or newer, PHP 8.3 or newer, and Bricks 2.3.12 or newer. The original RC was tested through WordPress 7.1 with Bricks 2.3.12.
 
 Nick Arce has permitted private use of this adaptation, but has not permitted redistribution. Keep the source repository and release ZIP private. Do not publish this plugin to WordPress.org or distribute it publicly.
 
 ## Drawer elements
 
 Drawer Nestable, Drawer Trigger, and Drawer Snap Point are a Bricks-native adaptation of **Nick Arce's Drawers for Etch**. The original interaction design and drawer engine are credited to Nick Arce.
+
+## Other elements
+
+Popover and Popover Region create a nestable popover with editable header, content, and footer regions. Table of Contents builds a heading outline from a content selector, with a rail on desktop and an optional pill and sheet on mobile. The TOC element and its assets were restored from the 0.9.0-rc.6 build.
+
+The Popover has a base `upx-popover` class with usable styles even without Automatic.css. Its main Content panel has styling groups and optional CSS class fields for the trigger, panel, and close button. For custom CSS in the element's Style > CSS field, use `%root% .upx-popover__trigger`, `%root% .upx-popover__panel`, and `%root% .upx-popover__close`. Header, Content, and Footer are separate Popover Region elements, so you can style them directly in Bricks or assign each its own class.
 
 ## JavaScript API
 

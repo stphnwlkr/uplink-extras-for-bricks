@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Uplink Extras for Bricks
  * Description: Native Bricks Builder enhancements. Drawer elements are based on Nick Arce's Drawers for Etch.
- * Version: 1.1.1
+ * Version: 1.1.2
  * Requires at least: 6.5
  * Requires PHP: 8.3
  * Tested up to: 7.1
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const VERSION = '1.1.1';
+const VERSION = '1.1.2';
 const FILE    = __FILE__;
 const DIR     = __DIR__;
 const MIN_BRICKS_VERSION = '2.3.12';
@@ -37,6 +37,24 @@ function asset_url( $relative_path ) {
 	return plugin_dir_url( FILE ) . ltrim( $relative_path, '/' );
 }
 
+function enqueue_toc_assets() {
+	$style_path  = DIR . '/assets/css/table-of-contents.css';
+	$script_path = DIR . '/assets/js/table-of-contents.js';
+	wp_enqueue_style(
+		'uplink-table-of-contents',
+		asset_url( 'assets/css/table-of-contents.css' ),
+		[],
+		file_exists( $style_path ) ? (string) filemtime( $style_path ) : VERSION
+	);
+	wp_enqueue_script(
+		'uplink-table-of-contents',
+		asset_url( 'assets/js/table-of-contents.js' ),
+		[],
+		file_exists( $script_path ) ? (string) filemtime( $script_path ) : VERSION,
+		true
+	);
+}
+
 function register_elements( $load = false ) {
 	if ( ! is_bricks_compatible() ) {
 		return;
@@ -45,6 +63,7 @@ function register_elements( $load = false ) {
 	$elements = [
 		'uplink-popover'           => [ 'elements/class-popover.php', 'UplinkExtrasBricks\\Elements\\Popover' ],
 		'uplink-popover-region'    => [ 'elements/class-popover-region.php', 'UplinkExtrasBricks\\Elements\\Popover_Region' ],
+		'uplink-table-of-contents' => [ 'elements/class-table-of-contents.php', 'UplinkExtrasBricks\\Elements\\Table_Of_Contents' ],
 		'uplink-drawer'            => [ 'elements/class-drawer.php', 'UplinkExtrasBricks\\Elements\\Drawer' ],
 		'uplink-drawer-trigger'    => [ 'elements/class-drawer-trigger.php', 'UplinkExtrasBricks\\Elements\\Trigger' ],
 		'uplink-drawer-snap-point' => [ 'elements/class-drawer-snap-point.php', 'UplinkExtrasBricks\\Elements\\Snap_Point' ],
