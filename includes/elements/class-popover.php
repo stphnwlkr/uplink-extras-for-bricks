@@ -34,6 +34,28 @@ class Popover extends \Bricks\Element {
 			'type'    => 'text',
 			'default' => esc_html__( 'Open popover', 'uplink-extras-for-bricks' ),
 		];
+		$this->controls['triggerIcon'] = [
+			'label' => esc_html__( 'Trigger icon', 'uplink-extras-for-bricks' ),
+			'type'  => 'icon',
+		];
+		$this->controls['triggerIconPosition'] = [
+			'label'    => esc_html__( 'Icon position', 'uplink-extras-for-bricks' ),
+			'type'     => 'select',
+			'options'  => [
+				'left'  => esc_html__( 'Before label', 'uplink-extras-for-bricks' ),
+				'right' => esc_html__( 'After label', 'uplink-extras-for-bricks' ),
+			],
+			'default'  => 'left',
+			'inline'   => true,
+			'required' => [ 'triggerIcon', '!=', '' ],
+		];
+		$this->controls['triggerIconGap'] = [
+			'label'    => esc_html__( 'Icon gap', 'uplink-extras-for-bricks' ),
+			'type'     => 'number',
+			'units'    => true,
+			'css'      => [ [ 'property' => '--upx-popover-trigger-icon-gap', 'selector' => '' ] ],
+			'required' => [ 'triggerIcon', '!=', '' ],
+		];
 		$this->controls['panelLabel'] = [
 			'label'   => esc_html__( 'Accessible panel name', 'uplink-extras-for-bricks' ),
 			'type'    => 'text',
@@ -73,6 +95,13 @@ class Popover extends \Bricks\Element {
 			'triggerBackground' => [ 'popover_trigger_style', esc_html__( 'Trigger background', 'uplink-extras-for-bricks' ), 'color', '--upx-popover-trigger-bg' ],
 			'triggerColor'      => [ 'popover_trigger_style', esc_html__( 'Trigger text', 'uplink-extras-for-bricks' ), 'color', '--upx-popover-trigger-color' ],
 			'triggerBorder'     => [ 'popover_trigger_style', esc_html__( 'Trigger border', 'uplink-extras-for-bricks' ), 'color', '--upx-popover-trigger-border' ],
+			'triggerRadius'     => [ 'popover_trigger_style', esc_html__( 'Trigger radius', 'uplink-extras-for-bricks' ), 'number', '--upx-popover-trigger-radius' ],
+			'triggerHoverBg'    => [ 'popover_trigger_style', esc_html__( 'Hover background', 'uplink-extras-for-bricks' ), 'color', '--upx-popover-trigger-hover-bg' ],
+			'triggerHoverColor' => [ 'popover_trigger_style', esc_html__( 'Hover text', 'uplink-extras-for-bricks' ), 'color', '--upx-popover-trigger-hover-color' ],
+			'triggerActiveBg'   => [ 'popover_trigger_style', esc_html__( 'Active background', 'uplink-extras-for-bricks' ), 'color', '--upx-popover-trigger-active-bg' ],
+			'triggerActiveColor' => [ 'popover_trigger_style', esc_html__( 'Active text', 'uplink-extras-for-bricks' ), 'color', '--upx-popover-trigger-active-color' ],
+			'triggerFocusBg'    => [ 'popover_trigger_style', esc_html__( 'Focus background', 'uplink-extras-for-bricks' ), 'color', '--upx-popover-trigger-focus-bg' ],
+			'triggerFocusColor' => [ 'popover_trigger_style', esc_html__( 'Focus text', 'uplink-extras-for-bricks' ), 'color', '--upx-popover-trigger-focus-color' ],
 			'panelBackground'   => [ 'popover_panel_style', esc_html__( 'Panel background', 'uplink-extras-for-bricks' ), 'color', '--upx-popover-panel-bg' ],
 			'panelColor'        => [ 'popover_panel_style', esc_html__( 'Panel text', 'uplink-extras-for-bricks' ), 'color', '--upx-popover-panel-color' ],
 			'panelBorder'       => [ 'popover_panel_style', esc_html__( 'Panel border', 'uplink-extras-for-bricks' ), 'color', '--upx-popover-panel-border' ],
@@ -171,6 +200,8 @@ class Popover extends \Bricks\Element {
 		$preview    = $is_builder && ! empty( $settings['showInBuilder'] ?? true );
 		$panel_id   = wp_unique_id( 'upx-popover-' . sanitize_key( $this->id ) . '-' );
 		$trigger    = $this->render_dynamic_data( $settings['triggerLabel'] ?? __( 'Open popover', 'uplink-extras-for-bricks' ) );
+		$icon       = ! empty( $settings['triggerIcon'] ) ? self::render_icon( $settings['triggerIcon'] ) : '';
+		$icon_after = 'right' === ( $settings['triggerIconPosition'] ?? 'left' );
 		$label      = $this->render_dynamic_data( $settings['panelLabel'] ?? __( 'Popover', 'uplink-extras-for-bricks' ) );
 		$close      = $this->render_dynamic_data( $settings['closeLabel'] ?? __( 'Close popover', 'uplink-extras-for-bricks' ) );
 
@@ -200,7 +231,9 @@ class Popover extends \Bricks\Element {
 		}
 
 		$output  = '<div ' . $this->render_attributes( '_root' ) . '>';
-		$output .= '<button ' . $this->render_attributes( 'trigger' ) . '>' . esc_html( $trigger ?: __( 'Open popover', 'uplink-extras-for-bricks' ) ) . '</button>';
+		$trigger_text = '<span class="upx-popover__trigger-label">' . esc_html( $trigger ?: __( 'Open popover', 'uplink-extras-for-bricks' ) ) . '</span>';
+		$trigger_icon = $icon ? '<span class="upx-popover__trigger-icon" aria-hidden="true">' . $icon . '</span>' : '';
+		$output .= '<button ' . $this->render_attributes( 'trigger' ) . '>' . ( $icon_after ? $trigger_text . $trigger_icon : $trigger_icon . $trigger_text ) . '</button>';
 		$output .= '<div ' . $this->render_attributes( 'panel' ) . '>';
 		if ( ! $preview ) {
 			$output .= '<div class="upx-popover__actions"><button ' . $this->render_attributes( 'close' ) . '><span aria-hidden="true">×</span></button></div>';
