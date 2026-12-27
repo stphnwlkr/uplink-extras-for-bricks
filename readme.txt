@@ -28,7 +28,7 @@ The 1.0.0 private release was based on 0.9.0-rc.3. Work in rc.4 through rc.6 was
 = 1.1.2 =
 
 * Restore the Bricks Table of Contents element and its CSS and JavaScript from 0.9.0-rc.6, including responsive rail and pill modes, heading filtering, scroll tracking, and styling controls.
-* Add Popover styling controls in the main Content panel, per-area CSS classes and selector guidance, and base CSS fallbacks for sites without Automatic.css tokens.
+* Add Popover styling controls in the main Content panel, including trigger radius, hover, active, and focus colors, and an optional trigger icon, plus per-area CSS classes and selector guidance and base CSS fallbacks for sites without Automatic.css tokens.
 
 = 1.1.1 =
 

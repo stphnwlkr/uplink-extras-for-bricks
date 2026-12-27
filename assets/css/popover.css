@@ -11,11 +11,37 @@
 }
 
 .upx-popover__trigger {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--upx-popover-trigger-icon-gap, 0.5em);
 	padding: var(--space-xs, 0.5rem) var(--space-s, 1rem);
+	border-radius: var(--upx-popover-trigger-radius, var(--radius, 0.5rem));
 	border: 1px solid var(--upx-popover-trigger-border, var(--primary, #252a34));
 	background: var(--upx-popover-trigger-bg, var(--primary, #252a34));
 	color: var(--upx-popover-trigger-color, var(--text-light, #fff));
 	font: inherit;
+}
+
+.upx-popover__trigger-icon {
+	display: inline-flex;
+	align-items: center;
+	line-height: 1;
+}
+
+.upx-popover__trigger:focus {
+	background: var(--upx-popover-trigger-focus-bg, var(--upx-popover-trigger-bg, var(--primary, #252a34)));
+	color: var(--upx-popover-trigger-focus-color, var(--upx-popover-trigger-color, var(--text-light, #fff)));
+}
+
+.upx-popover__trigger:hover {
+	background: var(--upx-popover-trigger-hover-bg, var(--upx-popover-trigger-bg, var(--primary, #252a34)));
+	color: var(--upx-popover-trigger-hover-color, var(--upx-popover-trigger-color, var(--text-light, #fff)));
+}
+
+.upx-popover__trigger:active {
+	background: var(--upx-popover-trigger-active-bg, var(--upx-popover-trigger-bg, var(--primary, #252a34)));
+	color: var(--upx-popover-trigger-active-color, var(--upx-popover-trigger-color, var(--text-light, #fff)));
 }
 
 .upx-popover__panel {
