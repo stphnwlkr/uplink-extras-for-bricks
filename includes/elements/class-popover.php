@@ -21,6 +21,12 @@ class Popover extends \Bricks\Element {
 		return [ 'popover', 'filters', 'panel', 'san marino' ];
 	}
 
+	public function set_control_groups() {
+		$this->control_groups['popover_trigger_style'] = [ 'title' => esc_html__( 'Trigger', 'uplink-extras-for-bricks' ), 'tab' => 'style' ];
+		$this->control_groups['popover_panel_style'] = [ 'title' => esc_html__( 'Panel', 'uplink-extras-for-bricks' ), 'tab' => 'style' ];
+		$this->control_groups['popover_close_style'] = [ 'title' => esc_html__( 'Close button', 'uplink-extras-for-bricks' ), 'tab' => 'style' ];
+	}
+
 	public function set_controls() {
 		$this->controls['triggerLabel'] = [
 			'label'   => esc_html__( 'Trigger label', 'uplink-extras-for-bricks' ),
@@ -62,6 +68,30 @@ class Popover extends \Bricks\Element {
 			'default'  => true,
 			'rerender' => true,
 		];
+		$style_controls = [
+			'triggerBackground' => [ 'popover_trigger_style', 'Trigger background', 'color', '--upx-popover-trigger-bg' ],
+			'triggerColor'      => [ 'popover_trigger_style', 'Trigger text', 'color', '--upx-popover-trigger-color' ],
+			'triggerBorder'     => [ 'popover_trigger_style', 'Trigger border', 'color', '--upx-popover-trigger-border' ],
+			'panelBackground'   => [ 'popover_panel_style', 'Panel background', 'color', '--upx-popover-panel-bg' ],
+			'panelColor'        => [ 'popover_panel_style', 'Panel text', 'color', '--upx-popover-panel-color' ],
+			'panelBorder'       => [ 'popover_panel_style', 'Panel border', 'color', '--upx-popover-panel-border' ],
+			'panelWidth'        => [ 'popover_panel_style', 'Panel width', 'number', '--upx-popover-panel-width' ],
+			'panelRadius'       => [ 'popover_panel_style', 'Panel radius', 'number', '--upx-popover-panel-radius' ],
+			'regionPadding'     => [ 'popover_panel_style', 'Region padding', 'number', '--upx-popover-region-padding' ],
+			'closeBackground'   => [ 'popover_close_style', 'Close background', 'color', '--upx-popover-close-bg' ],
+			'closeColor'        => [ 'popover_close_style', 'Close icon', 'color', '--upx-popover-close-color' ],
+		];
+		foreach ( $style_controls as $key => [ $group, $label, $type, $property ] ) {
+			$this->controls[ $key ] = [
+				'group' => $group,
+				'label' => esc_html__( $label, 'uplink-extras-for-bricks' ),
+				'type'  => $type,
+				'css'   => [ [ 'property' => $property, 'selector' => '' ] ],
+			];
+			if ( 'number' === $type ) {
+				$this->controls[ $key ]['units'] = true;
+			}
+		}
 	}
 
 	public function get_nestable_children() {

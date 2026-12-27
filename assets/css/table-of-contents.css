@@ -1,0 +1,941 @@
+@property --toc-fade-top {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+}
+@property --toc-fade-bottom {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+}
+@keyframes upx-toc-edge-fade {
+    0% {
+        --toc-fade-top: 0px;
+        --toc-fade-bottom: 1.5rem;
+    }
+    8%,
+    92% {
+        --toc-fade-top: 1.5rem;
+        --toc-fade-bottom: 1.5rem;
+    }
+    100% {
+        --toc-fade-top: 1.5rem;
+        --toc-fade-bottom: 0px;
+    }
+}
+
+.upx-toc {
+/* Public --toc-* tokens resolve to private --toc-* names here.
+   Set them on .upx-toc or :root. */
+  --toc-inset: var(--space-m, 1rem);
+  --toc-z-index: 50;
+  --toc-duration: 160ms;
+  --toc-easing: cubic-bezier(0.2, 0, 0, 1);
+  --toc-reveal-duration: 400ms;
+
+  /* Shared spacing so rail, marker, titles, rows and pill line up */
+  --toc-rail-padding: 0.5rem;
+  --toc-row-padding-inline: 0.5rem;
+  --toc-header-gap: 0.25rem;
+  /* Pill sizing is unset on purpose. The pill, ring and chevron fall back to
+     em values that scale with --toc-pill-font-size. Optional overrides:
+     --toc-pill-font-size, --toc-pill-padding-block, --toc-pill-padding-inline,
+     --toc-pill-gap, --toc-ring-size, --toc-pill-icon-size */
+  /* Unitless, in the ring's 20-unit viewBox, so it scales with the ring. Up to 4 before it clips. */
+  --toc-ring-stroke: 2.5;
+  --toc-ring-color: var(--toc-marker-color);
+  --toc-ring-track-color: var(--toc-panel-border);
+
+  /* Rows and the active row */
+  --toc-link-padding-block: 0.3125rem;
+  --toc-nested-link-padding-block: var(--toc-link-padding-block);
+  --toc-active-color: var(--toc-link-active-color);
+  --toc-active-bg: transparent;
+  --toc-active-radius: var(--toc-link-radius);
+
+  --toc-line-color: color-mix(in srgb, var(--neutral, #82828e) 70%, transparent);
+  --toc-line-active-color: var(--black, #0a0a0a);
+  --toc-line-width: 16px;
+  --toc-line-step: 5px;
+  --toc-line-thickness: 2px;
+  --toc-line-gap: 8px;
+  --toc-marker-color: var(--neutral-dark, #5c5c68);
+  --toc-marker-width: calc(var(--toc-line-width) + 6px);
+
+  --toc-panel-width: 16rem;
+  --toc-panel-gap: 0.5rem;
+  --toc-panel-padding: var(--space-xs, 0.75rem);
+  --toc-panel-bg: var(--white, #fff);
+  --toc-panel-border: var(--neutral-light, #eeeef0);
+  --toc-panel-radius: var(--radius-s, 12px);
+  --toc-panel-shadow: 0 4px 16px rgb(0 0 0 / 0.08);
+  --toc-scrim: rgb(0 0 0 / 0.2);
+
+  --toc-font-size: var(--text-s, 0.8125rem);
+  --toc-indent: 0.75rem;
+  --toc-link-color: var(--neutral-ultra-dark, #5c5c68);
+  --toc-link-active-color: var(--black, #0a0a0a);
+  --toc-link-hover-bg: var(--neutral-ultra-light, #f4f4f7);
+  /* Sliding highlight behind the current (or hovered) row. Matches the hover look by default. */
+  --toc-indicator-bg: var(--toc-link-hover-bg);
+  --toc-indicator-radius: var(--toc-link-radius);
+  --toc-indicator-duration: 240ms;
+  /* Concentric with the panel corner, never tighter than --radius-xs */
+  --toc-link-radius: max(var(--radius-xs, 4px), calc(var(--toc-panel-radius) - var(--toc-panel-padding)));
+
+  position: fixed;
+  z-index: var(--toc-z-index);
+  top: 50%;
+  right: var(--toc-inset);
+  translate: 0 -50%;
+  font-size: var(--toc-font-size);
+
+  &:where([hidden]) {
+    display: none;
+  }
+
+  @media print {
+    display: none;
+  }
+
+  &:where(:not([data-in-view])) {
+    visibility: hidden;
+    pointer-events: none;
+    transition: visibility 0s linear var(--toc-reveal-duration);
+  }
+
+  /* Rendered by JS, so these have no Etch class of their own and stay nested */
+  :where(&) .upx-toc__line {
+    display: block;
+    flex-shrink: 0;
+    /* Deeper headings get shorter lines, right aligned, so they read as indented */
+    inline-size: max(var(--toc-line-thickness) * 2, var(--toc-line-width) - var(--depth, 0) * var(--toc-line-step));
+    block-size: var(--toc-line-thickness);
+    border-radius: var(--radius-full, 999px);
+    background: var(--toc-line-color);
+    transition: background-color var(--toc-duration) var(--toc-easing);
+
+    &:where([data-active]) {
+      background: var(--toc-line-active-color);
+    }
+  }
+
+  :where(&) .upx-toc__link {
+    display: flex;
+    gap: 0.5em;
+    padding: var(--toc-link-padding-block) var(--toc-row-padding-inline);
+    border-radius: var(--toc-link-radius);
+    color: var(--toc-link-color);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    transition:
+      color var(--toc-duration) var(--toc-easing),
+      background-color var(--toc-duration) var(--toc-easing);
+
+    @media (hover: hover) {
+      &:where(:hover) {
+        background: var(--toc-link-hover-bg);
+        color: var(--toc-link-active-color);
+      }
+    }
+
+    /* With anchor positioning, the list's sliding indicator paints the
+       hover and current backgrounds. Rows just name themselves as its target. */
+    @supports (anchor-name: --a) {
+      &:where([aria-current], :focus-visible) {
+        anchor-name: --toc-indicator;
+      }
+
+      @media (hover: hover) {
+        &:where(:hover) {
+          background: none;
+          anchor-name: --toc-indicator;
+        }
+      }
+    }
+
+    &:where([aria-current]) {
+      border-radius: var(--toc-active-radius);
+      background: var(--toc-active-bg);
+      color: var(--toc-active-color);
+    }
+
+    &:where(:focus-visible) {
+      outline: 2px solid var(--toc-link-active-color);
+      outline-offset: -2px;
+    }
+
+    @media (pointer: coarse) {
+      padding-block: 0.5rem;
+    }
+  }
+
+  /* While another row is hovered or focused, the current row hands the indicator over */
+  @supports (anchor-name: --a) {
+    @media (hover: hover) {
+      :where(&) :where(.upx-toc__list:has(.upx-toc__link:hover)) .upx-toc__link:where([aria-current]:not(:hover)) {
+        anchor-name: none;
+      }
+    }
+
+    :where(&) :where(.upx-toc__list:has(.upx-toc__link:focus-visible)) .upx-toc__link:where([aria-current]:not(:focus-visible)) {
+      anchor-name: none;
+    }
+  }
+
+  &:where([data-numbered]:not([data-numbered='false'])) {
+    :where(&) .upx-toc__item {
+      counter-increment: upx-toc;
+    }
+
+    :where(&) .upx-toc__link::before {
+      content: counters(upx-toc, '.');
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  &:where([data-mode='mobile']) {
+    /* Measured from the pill by JS; fallback until then */
+    --toc-pill-h: 2.75rem;
+    --toc-sheet-width: min(calc(100vw - 2 * var(--toc-inset)), 26rem);
+    --toc-sheet-radius: 1.75rem;
+    /* Rows sit one padding plus the 1px border in from the sheet's edge,
+   so their corners stay concentric with it */
+    --toc-link-radius: max(var(--radius-xs, 4px), calc(var(--toc-sheet-radius) - var(--toc-panel-padding) - 1px));
+
+    --toc-surface-bg: var(--toc-panel-bg);
+    --toc-surface-border: var(--toc-panel-border);
+    --toc-surface-edge: 0 0 #0000;
+    --toc-open-duration: 500ms;
+    /* The system response snaps back faster than the open */
+    --toc-close-duration: 280ms;
+    /* Critically damped feel with a touch of overshoot */
+    --toc-spring: linear(0, 0.1, 0.309, 0.533, 0.724, 0.866, 0.958, 1.01, 1.033, 1.038, 1.034, 1.026, 1.017, 1.01, 1.005, 1.001, 1);
+    /* Strong ease-out for the collapse, no overshoot */
+    --toc-settle: cubic-bezier(0.32, 0.72, 0, 1);
+    --toc-stagger: 32ms;
+    --toc-stagger-start: 90ms;
+    /* Gentler than --toc-settle so the pill contents visibly travel
+   instead of vanishing in the first frames */
+    --toc-contents-ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+    top: auto;
+    right: auto;
+    translate: none;
+
+    /* Scrim. A tap on it targets the root, which the JS treats as outside. */
+    &::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: var(--toc-scrim);
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        opacity var(--toc-close-duration) var(--toc-settle),
+        visibility 0s linear var(--toc-close-duration);
+    }
+
+    &:where([data-state='open'])::before {
+      opacity: 1;
+      visibility: visible;
+      transition:
+        opacity var(--toc-open-duration) var(--toc-settle),
+        visibility 0s;
+    }
+
+    /* Stagger. Rows rise in one after another on open and leave together. */
+    :where(&) .upx-toc__link {
+      opacity: 0;
+      translate: 0 0.625rem;
+      transition:
+        opacity 120ms linear,
+        translate 0s linear 120ms,
+        color var(--toc-duration) var(--toc-easing),
+        background-color var(--toc-duration) var(--toc-easing);
+    }
+
+    &:where([data-state='open']) {
+      :where(&) .upx-toc__link {
+        --toc-delay: calc(var(--toc-stagger-start) + min(var(--i, 0), 8) * var(--toc-stagger));
+        opacity: 1;
+        translate: 0 0;
+        transition:
+          opacity 320ms var(--toc-settle) var(--toc-delay),
+          translate var(--toc-open-duration) var(--toc-spring) var(--toc-delay),
+          color var(--toc-duration) var(--toc-easing),
+          background-color var(--toc-duration) var(--toc-easing);
+      }
+    }
+
+    /* No stagger in reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      :where(&) .upx-toc__link,
+      :where(&[data-state='open']) .upx-toc__link {
+        opacity: 1;
+        translate: none;
+        transition:
+          color var(--toc-duration) var(--toc-easing),
+          background-color var(--toc-duration) var(--toc-easing);
+      }
+    }
+  }
+}
+
+.upx-toc__rail {
+position: relative;
+display: flex;
+flex-direction: column;
+align-items: flex-end;
+gap: var(--toc-line-gap);
+max-block-size: calc(100dvh - 2 * var(--toc-inset));
+overflow: hidden;
+margin: 0;
+padding: var(--toc-rail-padding);
+border: 0;
+border-radius: var(--toc-link-radius);
+background: none;
+color: var(--toc-line-active-color);
+font: inherit;
+cursor: pointer;
+-webkit-tap-highlight-color: transparent;
+/* Hidden until the content is in view, then fades and unblurs in */
+transition-property: opacity, filter;
+transition-duration: var(--toc-reveal-duration);
+transition-timing-function: var(--toc-easing);
+
+&:where(:focus-visible) {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+:where(.upx-toc:not([data-in-view])) & {
+  opacity: 0;
+  filter: blur(6px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.upx-toc:not([data-in-view])) & {
+    filter: none;
+  }
+}
+
+:where(.upx-toc[data-mode='mobile']) & {
+  display: none;
+}
+}
+
+.upx-toc__marker {
+position: absolute;
+  top: 0;
+  right: var(--toc-rail-padding);
+  inline-size: var(--toc-marker-width);
+  block-size: var(--toc-line-thickness);
+  border-radius: var(--radius-full, 999px);
+  background: var(--toc-marker-color);
+  transform: translateY(calc(var(--y, 0px) - 50%));
+  pointer-events: none;
+  /* Smooths the jumps a mouse wheel makes between frames */
+  transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+
+  :where(.upx-toc[data-marker='false']) & {
+    display: none;
+  }
+}
+
+.upx-toc__pill {
+display: none;
+z-index: 500;
+/* Hidden until the content is in view, then fades and unblurs in */
+transition-property: opacity, filter;
+transition-duration: var(--toc-reveal-duration);
+transition-timing-function: var(--toc-easing);
+
+:where(.upx-toc:not([data-in-view])) & {
+  opacity: 0;
+  filter: blur(6px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.upx-toc:not([data-in-view])) & {
+    filter: none;
+  }
+}
+
+/* Mobile: shares the panel's anchor so one can grow out of the other.
+   Wears its surface on a layer of its own so it can hand off to the
+   sheet while the ring, label and chevron animate. */
+:where(.upx-toc[data-mode='mobile']) & {
+  position: fixed;
+  top: auto;
+  right: auto;
+  bottom: calc(var(--toc-inset) + env(safe-area-inset-bottom));
+  left: 50%;
+  translate: -50% 0;
+  box-sizing: border-box;
+  z-index: 500;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: var(--toc-pill-gap, 0.5em);
+  margin: 0;
+  padding: var(--toc-pill-padding-block, 0.75em) var(--toc-pill-padding-inline, 0.875em);
+  border: 1px solid transparent;
+  border-radius: var(--radius-full, 999px);
+  background: none;
+  color: var(--toc-link-active-color);
+  font: inherit;
+  font-size: var(--toc-pill-font-size, var(--text-s, 0.875rem));
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    scale 160ms cubic-bezier(0.23, 1, 0.32, 1),
+    opacity var(--toc-reveal-duration) var(--toc-easing),
+    filter var(--toc-reveal-duration) var(--toc-easing);
+
+  &::before {
+    border: 1px solid var(--toc-surface-border);
+    background: var(--toc-surface-bg);
+    content: '';
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    box-sizing: border-box;
+    border-radius: inherit;
+    box-shadow: var(--toc-surface-edge), var(--toc-panel-shadow);
+    /* Swaps back in the frame the sheet lands, so the two
+       surfaces never show at once */
+    transition: opacity 0s var(--toc-close-duration);
+  }
+
+  &:where(:active) {
+    scale: 0.97;
+  }
+
+  &:where(:focus-visible) {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+}
+
+:where(.upx-toc[data-mode='mobile'][data-state='open']) & {
+  pointer-events: none;
+
+  /* The sheet, clipped to this exact shape, takes over the
+     surface right away. Two stacked surfaces read as two objects. */
+  &::before {
+    opacity: 0;
+    transition: opacity 80ms linear;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.upx-toc[data-mode='mobile']) &:where(:active) {
+    scale: none;
+  }
+
+  :where(.upx-toc[data-mode='mobile']) &::before {
+    transition: opacity 160ms linear 200ms;
+  }
+}
+}
+
+.upx-toc__ring {
+/* Ring, label and chevron. On open they lift toward the growing sheet,
+   blur and fade one after another. On close they settle back in the
+   same order as the sheet shrinks onto them. */
+:where(.upx-toc[data-mode='mobile']) & {
+  --toc-order: 0;
+  --toc-back: calc(var(--toc-close-duration) - 200ms + var(--toc-order) * 25ms);
+  transition:
+    opacity 200ms var(--toc-settle) var(--toc-back),
+    translate 260ms var(--toc-settle) var(--toc-back),
+    scale 260ms var(--toc-settle) var(--toc-back),
+    rotate 260ms var(--toc-settle) var(--toc-back),
+    filter 200ms var(--toc-settle) var(--toc-back);
+}
+
+:where(.upx-toc[data-mode='mobile'][data-state='open']) & {
+  --toc-out: calc(var(--toc-order) * 45ms);
+  opacity: 0;
+  translate: 0 -0.75rem;
+  scale: 0.85;
+  filter: blur(4px);
+  transition:
+    opacity 260ms var(--toc-contents-ease) var(--toc-out),
+    translate 320ms var(--toc-contents-ease) var(--toc-out),
+    scale 320ms var(--toc-contents-ease) var(--toc-out),
+    rotate 320ms var(--toc-contents-ease) var(--toc-out),
+    filter 260ms var(--toc-contents-ease) var(--toc-out);
+  scale: 0.5;
+}
+
+:where(.upx-toc[data-mode='mobile']) & {
+  flex-shrink: 0;
+  inline-size: var(--toc-ring-size, 1.375em);
+  block-size: var(--toc-ring-size, 1.375em);
+  rotate: -90deg;
+
+  :where(&) circle {
+    fill: none;
+    stroke-width: var(--toc-ring-stroke);
+  }
+}
+
+:where(.upx-toc[data-mode='mobile'][data-marker='false']) & {
+  display: none;
+}
+
+/* Fade only. No lift, blur, shrink or flip. */
+@media (prefers-reduced-motion: reduce) {
+  :where(.upx-toc[data-mode='mobile']) &,
+  :where(.upx-toc[data-mode='mobile'][data-state='open']) & {
+    translate: none;
+    scale: none;
+    filter: none;
+    transition: opacity 160ms linear;
+  }
+}
+}
+
+.upx-toc__ring-track {
+:where(.upx-toc[data-mode='mobile']) & {
+  stroke: var(--toc-ring-track-color);
+}
+}
+
+.upx-toc__ring-fill {
+:where(.upx-toc[data-mode='mobile']) & {
+  stroke: var(--toc-ring-color);
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--progress, 0));
+}
+}
+
+.upx-toc__pill-label {
+/* Ring, label and chevron. On open they lift toward the growing sheet,
+   blur and fade one after another. On close they settle back in the
+   same order as the sheet shrinks onto them. */
+:where(.upx-toc[data-mode='mobile']) & {
+  --toc-order: 1;
+  --toc-back: calc(var(--toc-close-duration) - 200ms + var(--toc-order) * 25ms);
+  transition:
+    opacity 200ms var(--toc-settle) var(--toc-back),
+    translate 260ms var(--toc-settle) var(--toc-back),
+    scale 260ms var(--toc-settle) var(--toc-back),
+    rotate 260ms var(--toc-settle) var(--toc-back),
+    filter 200ms var(--toc-settle) var(--toc-back);
+}
+
+:where(.upx-toc[data-mode='mobile'][data-state='open']) & {
+  --toc-out: calc(var(--toc-order) * 45ms);
+  opacity: 0;
+  translate: 0 -0.75rem;
+  scale: 0.85;
+  filter: blur(4px);
+  transition:
+    opacity 260ms var(--toc-contents-ease) var(--toc-out),
+    translate 320ms var(--toc-contents-ease) var(--toc-out),
+    scale 320ms var(--toc-contents-ease) var(--toc-out),
+    rotate 320ms var(--toc-contents-ease) var(--toc-out),
+    filter 260ms var(--toc-contents-ease) var(--toc-out);
+}
+
+/* Fade only. No lift, blur, shrink or flip. */
+@media (prefers-reduced-motion: reduce) {
+  :where(.upx-toc[data-mode='mobile']) &,
+  :where(.upx-toc[data-mode='mobile'][data-state='open']) & {
+    translate: none;
+    scale: none;
+    filter: none;
+    transition: opacity 160ms linear;
+  }
+}
+}
+
+.upx-toc__pill-icon {
+/* Ring, label and chevron. On open they lift toward the growing sheet,
+   blur and fade one after another. On close they settle back in the
+   same order as the sheet shrinks onto them. */
+:where(.upx-toc[data-mode='mobile']) & {
+  --toc-order: 2;
+  --toc-back: calc(var(--toc-close-duration) - 200ms + var(--toc-order) * 25ms);
+  transition:
+    opacity 200ms var(--toc-settle) var(--toc-back),
+    translate 260ms var(--toc-settle) var(--toc-back),
+    scale 260ms var(--toc-settle) var(--toc-back),
+    rotate 260ms var(--toc-settle) var(--toc-back),
+    filter 200ms var(--toc-settle) var(--toc-back);
+}
+
+:where(.upx-toc[data-mode='mobile'][data-state='open']) & {
+  --toc-out: calc(var(--toc-order) * 45ms);
+  opacity: 0;
+  translate: 0 -0.75rem;
+  scale: 0.85;
+  filter: blur(4px);
+  transition:
+    opacity 260ms var(--toc-contents-ease) var(--toc-out),
+    translate 320ms var(--toc-contents-ease) var(--toc-out),
+    scale 320ms var(--toc-contents-ease) var(--toc-out),
+    rotate 320ms var(--toc-contents-ease) var(--toc-out),
+    filter 260ms var(--toc-contents-ease) var(--toc-out);
+  /* Flips to point down, the way the sheet will close */
+  rotate: 180deg;
+}
+
+:where(.upx-toc[data-mode='mobile']) & {
+  flex-shrink: 0;
+  inline-size: var(--toc-pill-icon-size, 1em);
+  block-size: var(--toc-pill-icon-size, 1em);
+  color: var(--toc-link-color);
+}
+
+/* Fade only. No lift, blur, shrink or flip. */
+@media (prefers-reduced-motion: reduce) {
+  :where(.upx-toc[data-mode='mobile']) &,
+  :where(.upx-toc[data-mode='mobile'][data-state='open']) & {
+    translate: none;
+    scale: none;
+    filter: none;
+    transition: opacity 160ms linear;
+  }
+
+  :where(.upx-toc[data-mode='mobile'][data-state='open']) & {
+    rotate: none;
+  }
+}
+}
+
+.upx-toc__panel {
+position: absolute;
+top: 50%;
+right: calc(100% + var(--toc-panel-gap));
+translate: 0 -50%;
+inline-size: var(--toc-panel-width);
+max-inline-size: calc(100vw - 2 * var(--toc-inset) - 3rem);
+max-block-size: calc(100dvh - 2 * var(--toc-inset));
+overflow-y: auto;
+overscroll-behavior: contain;
+scrollbar-width: thin;
+box-sizing: border-box;
+padding: var(--toc-panel-padding);
+border: 1px solid var(--toc-panel-border);
+border-radius: var(--toc-panel-radius);
+background: var(--toc-panel-bg);
+box-shadow: var(--toc-panel-shadow);
+
+opacity: 0;
+visibility: hidden;
+transform: scale(0.97);
+transform-origin: right center;
+transition:
+  opacity var(--toc-duration) var(--toc-easing),
+  transform var(--toc-duration) var(--toc-easing),
+  visibility 0s linear var(--toc-duration);
+
+:where(.upx-toc[data-state='open']) & {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  transform: none;
+}
+
+/* Mobile: shares the pill's anchor so one can grow out of the other.
+   Full size always. Closed, the clip is an exact copy of the pill. */
+:where(.upx-toc[data-mode='mobile']) & {
+  position: fixed;
+  top: auto;
+  right: auto;
+  bottom: calc(var(--toc-inset) + env(safe-area-inset-bottom));
+  left: 50%;
+  translate: -50% 0;
+  box-sizing: border-box;
+  border: 1px solid var(--toc-surface-border);
+  background: var(--toc-surface-bg);
+  display: flex;
+  flex-direction: column;
+  inline-size: var(--toc-sheet-width);
+  max-inline-size: none;
+  max-block-size: min(70dvh, 32rem);
+  overflow: hidden;
+  padding: var(--toc-panel-padding);
+  border-radius: var(--toc-sheet-radius);
+  box-shadow: var(--toc-surface-edge);
+  opacity: 1;
+  transform: none;
+  clip-path: inset(calc(100% - var(--toc-pill-h)) calc(50% - var(--toc-pill-w, 8rem) / 2) 0 round calc(var(--toc-pill-h) / 2));
+  transition:
+    clip-path var(--toc-close-duration) var(--toc-settle),
+    visibility 0s linear var(--toc-close-duration);
+}
+
+:where(.upx-toc[data-mode='mobile'][data-state='open']) & {
+  clip-path: inset(0 0 0 round var(--toc-sheet-radius));
+  transition:
+    clip-path var(--toc-open-duration) var(--toc-spring),
+    visibility 0s;
+}
+
+/* No morph. The sheet fades in and out in place. */
+@media (prefers-reduced-motion: reduce) {
+  :where(.upx-toc[data-mode='mobile']) & {
+    opacity: 0;
+    clip-path: none;
+    transition:
+      opacity 200ms linear,
+      visibility 0s linear 200ms;
+  }
+
+  :where(.upx-toc[data-mode='mobile'][data-state='open']) & {
+    opacity: 1;
+    clip-path: none;
+    transition:
+      opacity 200ms linear,
+      visibility 0s;
+  }
+}
+}
+
+.upx-toc__sheet {
+/* Mobile: content settles up into place as the shell grows */
+:where(.upx-toc[data-mode='mobile']) & {
+  display: flex;
+  flex-direction: column;
+  gap: var(--toc-header-gap);
+  min-block-size: 0;
+  scale: 0.94;
+  transform-origin: bottom center;
+  transition: scale var(--toc-close-duration) var(--toc-settle);
+}
+
+:where(.upx-toc[data-mode='mobile'][data-state='open']) & {
+  scale: 1;
+  transition: scale var(--toc-open-duration) var(--toc-spring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.upx-toc[data-mode='mobile']) &,
+  :where(.upx-toc[data-mode='mobile'][data-state='open']) & {
+    scale: 1;
+  }
+}
+}
+
+.upx-toc__header {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 0.5rem var(--toc-row-padding-inline);
+
+:where(.upx-toc[data-mode='mobile']) & {
+  flex-shrink: 0;
+  /* Stagger. Rows rise in one after another on open and leave together. */
+  opacity: 0;
+  translate: 0 0.625rem;
+  transition:
+    opacity 120ms linear,
+    translate 0s linear 120ms,
+    color var(--toc-duration) var(--toc-easing),
+    background-color var(--toc-duration) var(--toc-easing);
+}
+
+:where(.upx-toc[data-mode='mobile'][data-state='open']) & {
+  --toc-delay: calc(var(--toc-stagger-start) + min(var(--i, 0), 8) * var(--toc-stagger));
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 320ms var(--toc-settle) var(--toc-delay),
+    translate var(--toc-open-duration) var(--toc-spring) var(--toc-delay),
+    color var(--toc-duration) var(--toc-easing),
+    background-color var(--toc-duration) var(--toc-easing);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.upx-toc[data-mode='mobile']) &,
+  :where(.upx-toc[data-mode='mobile'][data-state='open']) & {
+    opacity: 1;
+    translate: none;
+    transition:
+      color var(--toc-duration) var(--toc-easing),
+      background-color var(--toc-duration) var(--toc-easing);
+  }
+}
+}
+
+.upx-toc__title {
+margin: 0;
+padding: 0;
+color: var(--toc-link-active-color);
+font-size: var(--text-m, 1.0625rem);
+font-weight: 600;
+}
+
+.upx-toc__close {
+display: none;
+
+:where(.upx-toc[data-mode='mobile']) & {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  inline-size: 44px;
+  block-size: 44px;
+  /* Pulls the 44px target out so the visible circle sits on the row edge */
+  /* Negative block margin keeps the 44px target from growing the header */
+  margin: -0.5rem 0;
+  margin-inline-end: calc((1.875rem - 44px) / 2 - var(--toc-row-padding-inline));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full, 999px);
+  background: none;
+  color: var(--toc-link-color);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  /* 30px gray circle inside a 44px touch target */
+  &::before {
+    content: '';
+    grid-area: 1 / 1;
+    inline-size: 1.875rem;
+    block-size: 1.875rem;
+    border-radius: inherit;
+    background: color-mix(in srgb, var(--toc-link-active-color) 7%, transparent);
+    transition: background-color var(--toc-duration) var(--toc-easing);
+  }
+
+  :where(&) svg {
+    grid-area: 1 / 1;
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+  }
+
+  /* Beats the path's own stroke-width attribute */
+  :where(&) path {
+    stroke-width: 2;
+  }
+
+  &:where(:active)::before {
+    background: color-mix(in srgb, var(--toc-link-active-color) 14%, transparent);
+  }
+
+  @media (hover: hover) {
+    &:where(:hover) {
+      color: var(--toc-link-active-color);
+    }
+  }
+
+  &:where(:focus-visible) {
+    outline: 2px solid var(--toc-link-active-color);
+    outline-offset: -2px;
+  }
+}
+}
+
+.upx-toc__list {
+margin: 0;
+padding: 0;
+list-style: none;
+/* Containing block and scope for the sliding indicator */
+position: relative;
+isolation: isolate;
+anchor-scope: --toc-indicator;
+
+/* Sliding indicator. Anchored to whichever row is current, hovered or
+   focused, and glides between them. Browsers without anchor positioning
+   keep the plain row hover instead. */
+@supports (anchor-name: --a) {
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    position-anchor: --toc-indicator;
+    top: anchor(top);
+    right: anchor(right);
+    bottom: anchor(bottom);
+    left: anchor(left);
+    border-radius: var(--toc-indicator-radius);
+    background: var(--toc-indicator-bg);
+    pointer-events: none;
+    transition:
+      top var(--toc-indicator-duration) var(--toc-easing),
+      right var(--toc-indicator-duration) var(--toc-easing),
+      bottom var(--toc-indicator-duration) var(--toc-easing),
+      left var(--toc-indicator-duration) var(--toc-easing),
+      opacity var(--toc-duration) var(--toc-easing) var(--toc-indicator-delay, 0s);
+  }
+
+  /* Mobile: fades in with the first rows of the stagger */
+  :where(.upx-toc[data-mode='mobile']) &::before {
+    opacity: 0;
+  }
+
+  :where(.upx-toc[data-mode='mobile'][data-state='open']) & {
+    --toc-indicator-delay: var(--toc-stagger-start);
+  }
+
+  :where(.upx-toc[data-mode='mobile'][data-state='open']) &::before {
+    opacity: 1;
+  }
+
+  /* Nothing to point at yet */
+  &:where(:not(:has(.upx-toc__link[aria-current], .upx-toc__link:hover, .upx-toc__link:focus-visible)))::before {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::before {
+      transition: opacity var(--toc-duration) var(--toc-easing);
+    }
+  }
+}
+
+:where(.upx-toc[data-numbered]:not([data-numbered='false'])) & {
+  counter-reset: upx-toc;
+}
+
+/* Rows fade out at whichever edge has more to scroll, instead of
+   cutting off hard. Driven by the list's own scroll position, so a
+   list that doesn't scroll gets no fade at all. */
+:where(.upx-toc[data-mode='mobile'] .upx-toc__sheet) > & {
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* The edge fades show there's more, so the bar is just noise */
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    mask-image: linear-gradient(to bottom, transparent, #000 var(--toc-fade-top), #000 calc(100% - var(--toc-fade-bottom)), transparent);
+    animation: upx-toc-edge-fade linear both;
+    animation-timeline: scroll(self);
+  }
+}
+}
+/* WordPress themes may apply global button and list styles. */
+.upx-toc, .upx-toc * { box-sizing: border-box; }
+.upx-toc button { font-family: inherit; font-size: inherit; line-height: 1.4; text-transform: none; letter-spacing: normal; cursor: pointer; }
+.upx-toc .upx-toc__item { margin: 0; padding: 0; }
+.upx-toc .upx-toc__sublist { margin: 0; }
+.upx-toc [hidden] { display: none !important; }
+/* Generated nested lists need explicit rules: they were absent from the export. */
+.upx-toc .upx-toc__sublist {
+  list-style: none;
+  padding: 0 0 0 var(--toc-indent);
+}
+.upx-toc[data-numbered]:not([data-numbered='false']) .upx-toc__sublist { counter-reset: upx-toc; }
+.upx-toc .upx-toc__link--sub { padding-block: var(--toc-nested-link-padding-block); }
