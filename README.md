@@ -4,9 +4,21 @@ Native Bricks Builder enhancements developed by Uplink.
 
 See [the changelog](CHANGELOG.md) for the release history and the separate RC line.
 
-Version 1.1.4 requires WordPress 6.5 or newer, PHP 8.3 or newer, and Bricks 2.3.12 or newer. This release was tested on WordPress 7.2; the original RC was tested through WordPress 7.1 with Bricks 2.3.12.
+Version 1.2.0 requires WordPress 6.5 or newer, PHP 8.3 or newer, and Bricks 2.3.12 or newer. This release was tested on WordPress 7.2; the original RC was tested through WordPress 7.1 with Bricks 2.3.12.
 
-Nick Arce has permitted private use of this adaptation, but has not permitted redistribution. Keep the source repository and release ZIP private. Do not publish this plugin to WordPress.org or distribute it publicly.
+This adaptation is published with Nick Arce's permission. Terms for downstream reuse have not been documented. It is not published to WordPress.org.
+
+## WordPress admin updates
+
+Version 1.2.0 checks the latest GitHub release through the normal WordPress plugin update system. Public releases need no token. WordPress shows new stable releases in Plugins and Updates, and downloads are checked against the release asset's SHA-256 digest. Automatic updates remain disabled by default.
+
+If the repository is private, define `UPLINK_EXTRAS_GITHUB_TOKEN` in `wp-config.php` using a fine-grained GitHub personal access token restricted to this repository with **Contents: read** access:
+
+```php
+define( 'UPLINK_EXTRAS_GITHUB_TOKEN', 'your-token-here' );
+```
+
+Keep any token out of the plugin directory and backups that may be shared. A private repository without a configured token cannot provide update metadata to the site.
 
 ## Drawer elements
 
