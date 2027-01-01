@@ -4,7 +4,7 @@ Tags: bricks, drawer, popover, table of contents, nestable
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.1.4
+Stable tag: 1.2.0
 
 Drawer, popover, and table of contents elements for Bricks Builder.
 
@@ -12,7 +12,7 @@ Drawer, popover, and table of contents elements for Bricks Builder.
 
 Uplink Extras for Bricks adds Drawer Nestable, Drawer Trigger, Drawer Snap Point, Popover, Popover Region, and Table of Contents elements to Bricks Builder.
 
-The drawer interaction design and engine are based on Nick Arce's Drawers for Etch. Nick Arce has permitted private use of this Bricks adaptation. Redistribution is not permitted; this package is not offered for public distribution.
+The drawer interaction design and engine are based on Nick Arce's Drawers for Etch. This adaptation is published with Nick Arce's permission. Terms for downstream reuse have not been documented.
 
 == Installation ==
 
@@ -23,7 +23,11 @@ The drawer interaction design and engine are based on Nick Arce's Drawers for Et
 
 == Changelog ==
 
-The 1.0.0 private release was based on 0.9.0-rc.3. Work in rc.4 through rc.6 was developed on a separate release line; later entries below say which features returned. The Gutenberg blocks added in rc.5 are not part of 1.1.4.
+The 1.0.0 private release was based on 0.9.0-rc.3. Work in rc.4 through rc.6 was developed on a separate release line; later entries below say which features returned. The Gutenberg blocks added in rc.5 are not part of 1.2.0.
+
+= 1.2.0 =
+
+* Add GitHub release updates through the WordPress Plugins screen. Public releases update without a token; private releases can use a repository read token defined as UPLINK_EXTRAS_GITHUB_TOKEN in wp-config.php. Downloads are verified against the published ZIP checksum.
 
 = 1.1.4 =
 

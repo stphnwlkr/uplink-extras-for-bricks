@@ -2,6 +2,11 @@
 
 The 1.0.0 private release branched from 0.9.0-rc.3. The rc.4 through rc.6 builds were a separate development line. Popover returned in 1.1.1 and the Bricks Table of Contents returned in 1.1.2. The Gutenberg blocks introduced in rc.5 have not been merged into the 1.x line.
 
+## 1.2.0
+
+- Added WordPress admin update checks for GitHub releases and ZIP checksum verification. Public releases update without site credentials; an optional repository read token supports private releases.
+- Updated the publication notice after Nick Arce granted permission to publish the adaptation publicly. Downstream reuse terms are not documented.
+
 ## 1.1.4
 
 - Added Bricks button size, style, outline, circle, typography, padding, border, radius, shadow, and normal, hover, focus, and active colors to Drawer Trigger in the main element panel. The drawer's built-in Close button uses the same element and controls.
