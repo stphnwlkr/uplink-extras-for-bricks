@@ -6,7 +6,6 @@ The 1.0.0 private release branched from 0.9.0-rc.3. The rc.4 through rc.6 builds
 
 - Set the minimum WordPress version to 7.0 in the plugin header, readme, and GitHub updater metadata. The minimum PHP version remains 8.3; tested up to remains WordPress 7.2.
 - Removed optional GitHub token handling. Updates now use public releases without site credentials.
-- Removed named attribution from the current plugin header and documentation.
 
 ## 1.2.0
 

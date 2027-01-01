@@ -29,7 +29,6 @@ The 1.0.0 private release was based on 0.9.0-rc.3. Work in rc.4 through rc.6 was
 
 * Set the minimum WordPress version to 7.0. Keep the minimum PHP version at 8.3 and tested WordPress version at 7.2.
 * Use public GitHub releases for updates without site credentials.
-* Remove named attribution from the current plugin description and documentation.
 
 = 1.2.0 =
 
