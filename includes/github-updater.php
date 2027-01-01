@@ -11,12 +11,8 @@ const REPOSITORY_URL = 'https://github.com/' . REPOSITORY;
 const API_URL = 'https://api.github.com/repos/' . REPOSITORY;
 const ASSET_PREFIX = 'uplink-extras-for-bricks-';
 
-function token() {
-	return defined( 'UPLINK_EXTRAS_GITHUB_TOKEN' ) ? trim( (string) constant( 'UPLINK_EXTRAS_GITHUB_TOKEN' ) ) : '';
-}
-
 function release() {
-	$cache_key = 'uplink_extras_release_' . substr( hash( 'sha256', token() ), 0, 12 );
+	$cache_key = 'uplink_extras_public_release';
 	$cached = get_site_transient( $cache_key );
 	if ( is_array( $cached ) ) {
 		return $cached;
@@ -27,10 +23,6 @@ function release() {
 		'User-Agent'           => 'Uplink-Extras-for-Bricks/' . \UplinkExtrasBricks\VERSION,
 		'X-GitHub-Api-Version' => '2022-11-28',
 	];
-	if ( token() ) {
-		$headers['Authorization'] = 'Bearer ' . token();
-	}
-
 	$response = wp_safe_remote_get( API_URL . '/releases/latest', [ 'headers' => $headers, 'timeout' => 15 ] );
 	if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) ) {
 		return false;
@@ -45,13 +37,12 @@ function release() {
 	$expected_name = ASSET_PREFIX . $version . '.zip';
 	$public_url = REPOSITORY_URL . '/releases/download/' . $data['tag_name'] . '/' . $expected_name;
 	foreach ( $data['assets'] ?? [] as $asset ) {
-		if ( $expected_name !== ( $asset['name'] ?? '' ) || 'uploaded' !== ( $asset['state'] ?? '' ) || ! preg_match( '/^sha256:[a-f0-9]{64}$/i', $asset['digest'] ?? '' ) || empty( $asset['id'] ) || $public_url !== ( $asset['browser_download_url'] ?? '' ) ) {
+		if ( $expected_name !== ( $asset['name'] ?? '' ) || 'uploaded' !== ( $asset['state'] ?? '' ) || ! preg_match( '/^sha256:[a-f0-9]{64}$/i', $asset['digest'] ?? '' ) || $public_url !== ( $asset['browser_download_url'] ?? '' ) ) {
 			continue;
 		}
 		$release = [
 			'version' => $version,
 			'url'     => esc_url_raw( $data['html_url'] ?? REPOSITORY_URL . '/releases/tag/v' . $version ),
-			'asset_id' => (int) $asset['id'],
 			'public_url' => $public_url,
 			'digest'  => strtolower( substr( $asset['digest'], 7 ) ),
 		];
@@ -77,9 +68,9 @@ function update( $update, $plugin_data, $plugin_file, $locales ) {
 		'slug'         => 'uplink-extras-for-bricks',
 		'version'      => $release['version'],
 		'url'          => $release['url'],
-		'package'      => token() ? API_URL . '/releases/assets/' . $release['asset_id'] : $release['public_url'],
+		'package'      => $release['public_url'],
 		'tested'       => '7.2',
-		'requires'     => '6.5',
+		'requires'     => '7.0',
 		'requires_php' => '8.3',
 		'autoupdate'   => false,
 	];
@@ -92,7 +83,7 @@ function download( $reply, $package, $upgrader, $hook_extra ) {
 	}
 
 	$release = release();
-	$expected_package = $release ? ( token() ? API_URL . '/releases/assets/' . $release['asset_id'] : $release['public_url'] ) : '';
+	$expected_package = $release ? $release['public_url'] : '';
 	if ( ! $release || $expected_package !== $package ) {
 		return $reply;
 	}
@@ -101,30 +92,10 @@ function download( $reply, $package, $upgrader, $hook_extra ) {
 	if ( ! $temp ) {
 		return new \WP_Error( 'uplink_extras_temp_failed', __( 'Could not create a temporary file for the plugin update.', 'uplink-extras-for-bricks' ) );
 	}
-	if ( token() ) {
-		$headers = [
-			'Accept'               => 'application/octet-stream',
-			'Authorization'        => 'Bearer ' . token(),
-			'User-Agent'           => 'Uplink-Extras-for-Bricks/' . \UplinkExtrasBricks\VERSION,
-			'X-GitHub-Api-Version' => '2022-11-28',
-		];
-		$response = wp_safe_remote_get( $package, [ 'headers' => $headers, 'timeout' => 60, 'redirection' => 0, 'stream' => true, 'filename' => $temp ] );
-	} else {
-		$response = wp_safe_remote_get( $package, [ 'timeout' => 60, 'stream' => true, 'filename' => $temp ] );
-	}
+	$response = wp_safe_remote_get( $package, [ 'timeout' => 60, 'stream' => true, 'filename' => $temp ] );
 	if ( is_wp_error( $response ) ) {
 		wp_delete_file( $temp );
 		return $response;
-	}
-
-	if ( 302 === wp_remote_retrieve_response_code( $response ) ) {
-		$location = wp_remote_retrieve_header( $response, 'location' );
-		$host = is_string( $location ) ? wp_parse_url( $location, PHP_URL_HOST ) : '';
-		if ( ! is_string( $location ) || 'https' !== wp_parse_url( $location, PHP_URL_SCHEME ) || ! is_string( $host ) || ! str_ends_with( strtolower( $host ), '.githubusercontent.com' ) ) {
-			wp_delete_file( $temp );
-			return new \WP_Error( 'uplink_extras_bad_redirect', __( 'GitHub returned an unexpected update download location.', 'uplink-extras-for-bricks' ) );
-		}
-		$response = wp_safe_remote_get( $location, [ 'timeout' => 60, 'stream' => true, 'filename' => $temp ] );
 	}
 
 	if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) || ! is_file( $temp ) || ! hash_equals( $release['digest'], hash_file( 'sha256', $temp ) ) ) {
