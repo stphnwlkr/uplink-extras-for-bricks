@@ -1,9 +1,9 @@
 <?php
 /**
  * Plugin Name: Uplink Extras for Bricks
- * Description: Native Bricks Builder enhancements. Drawer elements are based on Nick Arce's Drawers for Etch.
- * Version: 1.2.0
- * Requires at least: 6.5
+ * Description: Native Bricks Builder drawer, popover, and table of contents elements.
+ * Version: 1.2.1
+ * Requires at least: 7.0
  * Requires PHP: 8.3
  * Author: Uplink
  * Text Domain: uplink-extras-for-bricks
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const VERSION = '1.2.0';
+const VERSION = '1.2.1';
 const FILE    = __FILE__;
 const DIR     = __DIR__;
 const MIN_BRICKS_VERSION = '2.3.12';
