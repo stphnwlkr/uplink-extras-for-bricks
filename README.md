@@ -4,13 +4,15 @@ Native Bricks Builder enhancements developed by Uplink.
 
 See [the changelog](CHANGELOG.md) for the release history and the separate RC line.
 
-Version 1.1.3 requires WordPress 6.5 or newer, PHP 8.3 or newer, and Bricks 2.3.12 or newer. This release was tested on WordPress 7.2; the original RC was tested through WordPress 7.1 with Bricks 2.3.12.
+Version 1.1.4 requires WordPress 6.5 or newer, PHP 8.3 or newer, and Bricks 2.3.12 or newer. This release was tested on WordPress 7.2; the original RC was tested through WordPress 7.1 with Bricks 2.3.12.
 
 Nick Arce has permitted private use of this adaptation, but has not permitted redistribution. Keep the source repository and release ZIP private. Do not publish this plugin to WordPress.org or distribute it publicly.
 
 ## Drawer elements
 
 Drawer Nestable, Drawer Trigger, and Drawer Snap Point are a Bricks-native adaptation of **Nick Arce's Drawers for Etch**. The original interaction design and drawer engine are credited to Nick Arce.
+
+Drawer Trigger includes the native Bricks icon picker and button appearance controls in its main Content panel. The drawer's default Close button is a Drawer Trigger with its action set to Close, so it has the same controls. On sites with Automatic.css, choose an enabled ACSS style and size in Button styling. When ACSS's “Use Bricks UI for Buttons” setting is on, the Trigger uses ACSS automatically and hides the Button system selector.
 
 ## Other elements
 

@@ -25,6 +25,13 @@ class Trigger extends \Bricks\Element {
 		\UplinkExtrasBricks\enqueue_drawer_style();
 	}
 
+	public function set_control_groups() {
+		$this->control_groups['button_style'] = [
+			'title' => esc_html__( 'Button styling', 'uplink-extras-for-bricks' ),
+			'tab'   => 'content',
+		];
+	}
+
 	public function set_controls() {
 		$this->controls['text'] = [
 			'label'       => esc_html__( 'Text', 'uplink-extras-for-bricks' ),
@@ -68,6 +75,14 @@ class Trigger extends \Bricks\Element {
 		$this->controls['icon'] = [
 			'label' => esc_html__( 'Icon', 'uplink-extras-for-bricks' ),
 			'type'  => 'icon',
+			'rerender' => true,
+		];
+
+		$this->controls['iconTypography'] = [
+			'label' => esc_html__( 'Icon typography', 'uplink-extras-for-bricks' ),
+			'type'  => 'typography',
+			'css'   => [ [ 'property' => 'font', 'selector' => '.upx-drawer-trigger__icon' ] ],
+			'required' => [ 'icon', '!=', '' ],
 		];
 
 		$this->controls['iconPosition'] = [
@@ -79,7 +94,8 @@ class Trigger extends \Bricks\Element {
 			],
 			'default'     => 'right',
 			'inline'      => true,
-			'required'    => [ 'icon.icon', '!=', '' ],
+			'required'    => [ 'icon', '!=', '' ],
+			'rerender'    => true,
 		];
 
 		$this->controls['iconGap'] = [
@@ -92,8 +108,165 @@ class Trigger extends \Bricks\Element {
 					'property' => 'gap',
 				],
 			],
-			'required'    => [ 'icon.icon', '!=', '' ],
+			'required'    => [ 'icon', '!=', '' ],
 		];
+
+		$this->controls['iconSpace'] = [
+			'label'    => esc_html__( 'Space between', 'uplink-extras-for-bricks' ),
+			'type'     => 'checkbox',
+			'css'      => [ [ 'property' => 'justify-content', 'value' => 'space-between' ] ],
+			'required' => [ 'icon', '!=', '' ],
+		];
+
+		$acss_styles = [];
+		$acss_class  = 'Automatic_CSS\\Features\\Buttons_Styles\\Buttons_Styles';
+		if ( class_exists( $acss_class ) && method_exists( $acss_class, 'get_styles_list' ) ) {
+			$acss_buttons = new $acss_class();
+			$acss_styles  = $acss_buttons->get_styles_list();
+		}
+
+		$acss_override = $acss_styles && $acss_class::is_active();
+		if ( $acss_styles ) {
+			if ( ! $acss_override ) {
+				$this->controls['buttonSystem'] = [
+					'group'    => 'button_style',
+					'label'    => esc_html__( 'Button system', 'uplink-extras-for-bricks' ),
+					'type'     => 'select',
+					'options'  => [
+						'bricks' => esc_html__( 'Bricks', 'uplink-extras-for-bricks' ),
+						'acss'   => esc_html__( 'Automatic.css', 'uplink-extras-for-bricks' ),
+					],
+					'default'  => 'bricks',
+					'inline'   => true,
+					'rerender' => true,
+				];
+			}
+
+			$this->controls['acssButtonStyle'] = [
+				'group'    => 'button_style',
+				'label'    => esc_html__( 'ACSS button style', 'uplink-extras-for-bricks' ),
+				'type'     => 'select',
+				'options'  => $acss_styles,
+				'default'  => array_key_first( $acss_styles ),
+				'inline'   => true,
+				'rerender' => true,
+			];
+
+			$this->controls['acssButtonSize'] = [
+				'group'    => 'button_style',
+				'label'    => esc_html__( 'ACSS button size', 'uplink-extras-for-bricks' ),
+				'type'     => 'select',
+				'options'  => $acss_buttons->get_sizes_list(),
+				'default'  => 'btn--m',
+				'inline'   => true,
+				'rerender' => true,
+			];
+			if ( ! $acss_override ) {
+				$this->controls['acssButtonStyle']['required'] = [ 'buttonSystem', '=', 'acss' ];
+				$this->controls['acssButtonSize']['required'] = [ 'buttonSystem', '=', 'acss' ];
+			}
+		}
+
+		$this->controls['buttonSize'] = [
+			'group'       => 'button_style',
+			'label'       => esc_html__( 'Button size', 'uplink-extras-for-bricks' ),
+			'type'        => 'select',
+			'options'     => $this->control_options['buttonSizes'],
+			'placeholder' => esc_html__( 'Theme default', 'uplink-extras-for-bricks' ),
+			'inline'      => true,
+			'rerender'    => true,
+		];
+
+		$this->controls['buttonStyle'] = [
+			'group'       => 'button_style',
+			'label'       => esc_html__( 'Button style', 'uplink-extras-for-bricks' ),
+			'type'        => 'select',
+			'options'     => $this->control_options['styles'],
+			'placeholder' => esc_html__( 'Theme default', 'uplink-extras-for-bricks' ),
+			'inline'      => true,
+			'rerender'    => true,
+		];
+
+		$this->controls['buttonOutline'] = [
+			'group' => 'button_style',
+			'label' => esc_html__( 'Outline', 'uplink-extras-for-bricks' ),
+			'type'  => 'checkbox',
+			'rerender' => true,
+		];
+
+		$this->controls['buttonCircle'] = [
+			'group' => 'button_style',
+			'label' => esc_html__( 'Circle', 'uplink-extras-for-bricks' ),
+			'type'  => 'checkbox',
+			'rerender' => true,
+		];
+
+		if ( $acss_styles && ! $acss_override ) {
+			foreach ( [ 'buttonSize', 'buttonStyle', 'buttonCircle' ] as $key ) {
+				$this->controls[ $key ]['required'] = [ 'buttonSystem', '!=', 'acss' ];
+			}
+		} elseif ( $acss_override ) {
+			unset( $this->controls['buttonSize'], $this->controls['buttonStyle'], $this->controls['buttonCircle'] );
+		}
+
+		$this->controls['buttonTypography'] = [
+			'group' => 'button_style',
+			'label' => esc_html__( 'Typography', 'uplink-extras-for-bricks' ),
+			'type'  => 'typography',
+			'css'   => [ [ 'property' => 'font' ] ],
+		];
+
+		$this->controls['buttonPadding'] = [
+			'group' => 'button_style',
+			'label' => esc_html__( 'Padding', 'uplink-extras-for-bricks' ),
+			'type'  => 'dimensions',
+			'css'   => [ [ 'property' => 'padding' ] ],
+		];
+
+		$this->controls['buttonBorder'] = [
+			'group' => 'button_style',
+			'label' => esc_html__( 'Border', 'uplink-extras-for-bricks' ),
+			'type'  => 'border',
+			'css'   => [ [ 'property' => 'border' ] ],
+		];
+
+		$this->controls['buttonRadius'] = [
+			'group' => 'button_style',
+			'label' => esc_html__( 'Border radius', 'uplink-extras-for-bricks' ),
+			'type'  => 'number',
+			'units' => true,
+			'css'   => [ [ 'property' => 'border-radius' ] ],
+		];
+
+		$this->controls['buttonShadow'] = [
+			'group' => 'button_style',
+			'label' => esc_html__( 'Box shadow', 'uplink-extras-for-bricks' ),
+			'type'  => 'box-shadow',
+			'css'   => [ [ 'property' => 'box-shadow' ] ],
+		];
+
+		foreach ( [
+			'buttonBackground'      => [ esc_html__( 'Background', 'uplink-extras-for-bricks' ), 'background-color', '' ],
+			'buttonColor'           => [ esc_html__( 'Text and icon', 'uplink-extras-for-bricks' ), 'color', '' ],
+			'buttonHoverBackground' => [ esc_html__( 'Hover background', 'uplink-extras-for-bricks' ), 'background-color', '&:hover' ],
+			'buttonHoverColor'      => [ esc_html__( 'Hover text and icon', 'uplink-extras-for-bricks' ), 'color', '&:hover' ],
+			'buttonFocusBackground' => [ esc_html__( 'Focus background', 'uplink-extras-for-bricks' ), 'background-color', '&:focus-visible' ],
+			'buttonFocusColor'      => [ esc_html__( 'Focus text and icon', 'uplink-extras-for-bricks' ), 'color', '&:focus-visible' ],
+			'buttonActiveBackground' => [ esc_html__( 'Active background', 'uplink-extras-for-bricks' ), 'background-color', '&:active' ],
+			'buttonActiveColor'      => [ esc_html__( 'Active text and icon', 'uplink-extras-for-bricks' ), 'color', '&:active' ],
+		] as $key => [ $label, $property, $selector ] ) {
+			$this->controls[ $key ] = [
+				'group' => 'button_style',
+				'label' => $label,
+				'type'  => 'color',
+				'css'   => '&:active' === $selector
+					? [
+						[ 'property' => $property, 'selector' => '&:active' ],
+						[ 'property' => $property, 'selector' => '&[aria-expanded="true"]' ],
+					]
+					: [ [ 'property' => $property, 'selector' => $selector ] ],
+			];
+		}
 	}
 
 	public function render() {
@@ -122,6 +295,34 @@ class Trigger extends \Bricks\Element {
 		}
 
 		$this->set_attribute( '_root', 'class', [ 'upx-drawer-trigger', 'bricks-button' ] );
+		$acss_class = 'Automatic_CSS\\Features\\Buttons_Styles\\Buttons_Styles';
+		$acss_available = class_exists( $acss_class ) && method_exists( $acss_class, 'get_styles_list' );
+		$acss_styles = $acss_available ? ( new $acss_class() )->get_styles_list() : [];
+		$use_acss = $acss_styles && ( $acss_class::is_active() || ( $settings['buttonSystem'] ?? '' ) === 'acss' );
+		if ( $use_acss ) {
+			$acss_style = $settings['acssButtonStyle'] ?? array_key_first( $acss_styles );
+			$acss_size  = $settings['acssButtonSize'] ?? 'btn--m';
+			if ( isset( $acss_styles[ $acss_style ] ) ) {
+				$this->set_attribute( '_root', 'class', $acss_style );
+			}
+			if ( in_array( $acss_size, [ 'btn--xs', 'btn--s', 'btn--m', 'btn--l', 'btn--xl', 'btn--xxl' ], true ) ) {
+				$this->set_attribute( '_root', 'class', $acss_size );
+			}
+			if ( ! empty( $settings['buttonOutline'] ) ) {
+				$this->set_attribute( '_root', 'class', 'btn--outline' );
+			}
+		} elseif ( in_array( $settings['buttonSize'] ?? '', array_keys( $this->control_options['buttonSizes'] ), true ) ) {
+			$this->set_attribute( '_root', 'class', $settings['buttonSize'] );
+		}
+		if ( ! $use_acss && ! empty( $settings['buttonOutline'] ) ) {
+			$this->set_attribute( '_root', 'class', 'outline' );
+		}
+		if ( ! $use_acss && ! empty( $settings['buttonCircle'] ) ) {
+			$this->set_attribute( '_root', 'class', 'circle' );
+		}
+		if ( ! $use_acss && in_array( $settings['buttonStyle'] ?? '', array_keys( $this->control_options['styles'] ), true ) ) {
+			$this->set_attribute( '_root', 'class', ( ! empty( $settings['buttonOutline'] ) ? 'bricks-color-' : 'bricks-background-' ) . $settings['buttonStyle'] );
+		}
 		$this->set_attribute( '_root', 'type', 'button' );
 		$this->set_attribute( '_root', 'data-uplink-drawer-action', $action );
 
@@ -149,11 +350,13 @@ class Trigger extends \Bricks\Element {
 
 		$output = "<{$this->tag} {$this->render_attributes( '_root' )}>";
 		if ( $icon && $position === 'left' ) {
-			$output .= $icon;
+			$output .= '<span class="upx-drawer-trigger__icon" aria-hidden="true">' . $icon . '</span>';
 		}
-		$output .= '<span class="upx-drawer-trigger__text">' . wp_kses_post( $text ) . '</span>';
+		if ( '' !== $text ) {
+			$output .= '<span class="upx-drawer-trigger__text">' . wp_kses_post( $text ) . '</span>';
+		}
 		if ( $icon && $position !== 'left' ) {
-			$output .= $icon;
+			$output .= '<span class="upx-drawer-trigger__icon" aria-hidden="true">' . $icon . '</span>';
 		}
 		$output .= "</{$this->tag}>";
 

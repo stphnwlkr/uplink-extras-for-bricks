@@ -2,6 +2,11 @@
 
 The 1.0.0 private release branched from 0.9.0-rc.3. The rc.4 through rc.6 builds were a separate development line. Popover returned in 1.1.1 and the Bricks Table of Contents returned in 1.1.2. The Gutenberg blocks introduced in rc.5 have not been merged into the 1.x line.
 
+## 1.1.4
+
+- Added Bricks button size, style, outline, circle, typography, padding, border, radius, shadow, and normal, hover, focus, and active colors to Drawer Trigger in the main element panel. The drawer's built-in Close button uses the same element and controls.
+- Matched the native Bricks Button icon picker and controls for icon typography, position, gap, and space between. Added an ACSS button mode that uses the site's enabled button styles and size classes and follows ACSS's Bricks Button UI setting by default.
+
 ## 1.1.3
 
 - Enqueue Drawer CSS and JavaScript only when a Drawer element is rendered, instead of loading them on every Bricks page.

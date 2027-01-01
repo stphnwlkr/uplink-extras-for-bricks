@@ -4,7 +4,7 @@ Tags: bricks, drawer, popover, table of contents, nestable
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.1.3
+Stable tag: 1.1.4
 
 Drawer, popover, and table of contents elements for Bricks Builder.
 
@@ -23,7 +23,12 @@ The drawer interaction design and engine are based on Nick Arce's Drawers for Et
 
 == Changelog ==
 
-The 1.0.0 private release was based on 0.9.0-rc.3. Work in rc.4 through rc.6 was developed on a separate release line; later entries below say which features returned. The Gutenberg blocks added in rc.5 are not part of 1.1.3.
+The 1.0.0 private release was based on 0.9.0-rc.3. Work in rc.4 through rc.6 was developed on a separate release line; later entries below say which features returned. The Gutenberg blocks added in rc.5 are not part of 1.1.4.
+
+= 1.1.4 =
+
+* Add native button size, style, outline, circle, typography, spacing, border, shadow, and normal/hover/focus/active color controls to Drawer Trigger and its built-in Close button.
+* Match the native Bricks Button icon picker and icon typography, position, gap, and space-between controls. The ACSS button mode uses enabled styles and sizes and follows ACSS's Bricks Button UI setting by default.
 
 = 1.1.3 =
 
