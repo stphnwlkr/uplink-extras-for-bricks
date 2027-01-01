@@ -203,6 +203,24 @@
   cursor: pointer;
 }
 
+.upx-drawer-trigger__icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.upx-drawer-trigger__icon i {
+  font-size: inherit;
+}
+
+.upx-drawer-trigger__icon svg {
+  display: block;
+  width: 1em;
+  height: 1em;
+}
+
 .upx-drawer-snap-point {
   display: block;
 }
